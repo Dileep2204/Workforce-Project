@@ -121,16 +121,20 @@ button, input, select, textarea { font: inherit; }
 
 /* Hero Section */
 .hero {
-  background: linear-gradient(125deg, #071226 0%, #0f2957 52%, #0e7490 100%);
+  background: #071226;
   color: #fff;
+  min-height: calc(100vh - 72px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   padding: 64px 6vw 58px;
   position: relative;
   overflow: hidden;
 }
-.hero::before { content: ""; position: absolute; width: 480px; height: 480px; border-radius: 50%; background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%); top: -140px; right: -80px; animation: blobMove 11s infinite ease-in-out; pointer-events: none; z-index: 1; }
-.hero::after { content: ""; position: absolute; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, rgba(126, 34, 206, 0.22) 0%, transparent 70%); bottom: -150px; left: -60px; animation: blobMove 13s infinite ease-in-out reverse; pointer-events: none; z-index: 1; }
-.hero h1 { font-size: clamp(30px, 4vw, 44px); max-width: 760px; margin: 14px 0 16px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.hero p { max-width: 680px; color: #e2e8f0; font-size: 15px; line-height: 1.65; margin: 0; animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; opacity: 0; }
+.hero::before { content: none; }
+.hero::after { content: none; }
+.hero h1 { font-size: clamp(30px, 4vw, 44px); max-width: 760px; margin: 14px 0 16px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75); animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.hero p { max-width: 680px; color: #f8fafc; font-size: 15px; line-height: 1.65; margin: 0; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8); animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; opacity: 0; }
 .hero .buttons { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; opacity: 0; }
 .hero-bg-img {
   position: absolute;
@@ -138,18 +142,13 @@ button, input, select, textarea { font: inherit; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.72;
-  filter: saturate(1.15) contrast(1.05);
+  opacity: 1;
   animation: kenBurnsSlow 14s ease-in-out infinite;
   pointer-events: none;
   z-index: 0;
 }
 .hero-bg-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, rgba(7, 18, 38, 0.78) 0%, rgba(15, 41, 87, 0.48) 52%, rgba(14, 116, 144, 0.35) 100%);
-  pointer-events: none;
-  z-index: 1;
+  display: none;
 }
 .hero-particle {
   position: absolute;
@@ -301,9 +300,9 @@ button, input, select, textarea { font: inherit; }
 
   <section class="hero">
     <img class="hero-bg-img"
-         src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1600&q=80"
-         onerror="this.src='https://placehold.co/1600x700/0f2957/38bdf8?text=SSKATT+Workforce+OS'"
-         alt="Hospital and Enterprise Background">
+         src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1400&q=80"
+         onerror="this.src='https://placehold.co/1600x900/0f2957/38bdf8?text=SSKATT+Workforce+OS'"
+         alt="Hospital Background">
     <div class="hero-bg-overlay"></div>
     <span class="hero-particle" style="width:10px;height:10px;top:20%;right:18%;animation-delay:0s;"></span>
     <span class="hero-particle" style="width:14px;height:14px;top:55%;right:10%;animation-delay:1.5s;background:rgba(167,139,250,0.6);box-shadow:0 0 18px rgba(167,139,250,0.7);"></span>
@@ -327,10 +326,6 @@ button, input, select, textarea { font: inherit; }
     </div>
     <div class="sectors" id="landingSectorGrid"></div>
   </div>
-
-  <footer class="footer" style="padding:24px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:40px">
-    <b>SSKATT Workforce Intelligence Platform</b> — Multi-Sector & Multi-Organization Operations OS.
-  </footer>
 </div>
 
 <!-- 2. LOGIN MODAL -->
