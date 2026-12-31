@@ -61,19 +61,6 @@ button, input, select, textarea { font: inherit; }
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
 }
-@keyframes pulseRing {
-  0% { transform: scale(0.8); opacity: 0.9; }
-  100% { transform: scale(2.1); opacity: 0; }
-}
-@keyframes blobMove {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(35px, -25px) scale(1.08); }
-  66% { transform: translate(-25px, 20px) scale(0.94); }
-}
-@keyframes shimmerBtn {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
 @keyframes kenBurnsSlow {
   0% { transform: scale(1) translate(0, 0); }
   50% { transform: scale(1.14) translate(-2.5%, -1.5%); }
@@ -132,8 +119,6 @@ button, input, select, textarea { font: inherit; }
   position: relative;
   overflow: hidden;
 }
-.hero::before { content: none; }
-.hero::after { content: none; }
 .hero h1 { font-size: clamp(30px, 4vw, 44px); max-width: 760px; margin: 14px 0 16px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75); animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 .hero p { max-width: 680px; color: #f8fafc; font-size: 15px; line-height: 1.65; margin: 0; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8); animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; opacity: 0; }
 .hero .buttons { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; opacity: 0; }
@@ -143,13 +128,10 @@ button, input, select, textarea { font: inherit; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 1;
+  opacity: 0.45;
   animation: kenBurnsSlow 14s ease-in-out infinite;
   pointer-events: none;
   z-index: 0;
-}
-.hero-bg-overlay {
-  display: none;
 }
 .hero-particle {
   position: absolute;
@@ -169,7 +151,6 @@ button, input, select, textarea { font: inherit; }
 .btn-blue { background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 50%, #2563eb 100%); background-size: 200% auto; color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25); }
 .btn-blue:hover { background-position: right center; box-shadow: 0 10px 24px rgba(37, 99, 235, 0.38); }
 .btn-purple { background: linear-gradient(135deg, #7e22ce 0%, #9333ea 100%); color: #fff; box-shadow: 0 6px 16px rgba(126, 34, 206, 0.25); }
-.btn-amber { background: #d97706; color: #fff; }
 .btn-outline { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.35); color: #fff; }
 .btn-outline:hover { background: rgba(255, 255, 255, 0.16); }
 
@@ -332,6 +313,28 @@ button, input, select, textarea { font: inherit; }
   .dash-main { margin-left: 0 !important; width: 100% !important; max-width: 100vw !important; padding: 14px 12px 60px !important; }
   .kpis { grid-template-columns: repeat(2, 1fr); gap: 10px; }
 }
+
+@media print {
+  body { background: #fff !important; }
+  .topbar, .sidebar, .sidebar-backdrop, #aiSupportWidget, #toast, .btn, .action, #landing { display: none !important; }
+  .dash-main { margin-left: 0 !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; }
+  body:has(#universalModal:not(.hidden)) #dashboard { display: none !important; }
+  #universalModal {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+    display: block !important;
+    backdrop-filter: none !important;
+  }
+  #universalModal .dialog-card {
+    box-shadow: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  .payslip-sheet { border: 1px solid #cbd5e1 !important; }
+}
 </style>
 </head>
 <body>
@@ -356,7 +359,6 @@ button, input, select, textarea { font: inherit; }
          src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1400&q=80"
          onerror="this.src='https://placehold.co/1600x900/0f2957/38bdf8?text=SSKATT+Workforce+OS'"
          alt="Hospital Background">
-    <div class="hero-bg-overlay"></div>
     <span class="hero-particle" style="width:10px;height:10px;top:20%;right:18%;animation-delay:0s;"></span>
     <span class="hero-particle" style="width:14px;height:14px;top:55%;right:10%;animation-delay:1.5s;background:rgba(167,139,250,0.6);box-shadow:0 0 18px rgba(167,139,250,0.7);"></span>
     <span class="hero-particle" style="width:8px;height:8px;top:72%;right:28%;animation-delay:3s;"></span>
@@ -398,13 +400,13 @@ button, input, select, textarea { font: inherit; }
 
     <label>Organization ID</label>
     <select id="orgSelect" onchange="handleOrgSelectChange()" style="margin-bottom:6px"></select>
-    <input id="org" value="HOSP-001" placeholder="e.g. HOSP-001 or custom Org ID">
+    <input id="org" value="HOSP-001" placeholder="e.g. HOSP-001 or custom Org ID" onkeydown="if(event.key==='Enter') login()">
 
     <label>Username / Employee ID</label>
-    <input id="username" value="admin" placeholder="e.g. admin or custom username">
+    <input id="username" value="admin" placeholder="e.g. admin or custom username" onkeydown="if(event.key==='Enter') login()">
 
     <label>Password</label>
-    <input id="password" type="password" value="admin123" placeholder="Password">
+    <input id="password" type="password" value="admin123" placeholder="Password" onkeydown="if(event.key==='Enter') login()">
 
     <button id="btnSubmitLogin" class="btn btn-blue" style="width:100%;margin-top:18px;padding:12px" onclick="login()">Sign In Securely</button>
 
@@ -463,6 +465,8 @@ button, input, select, textarea { font: inherit; }
       <div id="adminSidebarNav">
         <div class="side-item active" data-tab="dashboard" onclick="switchTab('dashboard')">▦ Dashboard</div>
         <div class="side-item" data-tab="employees" onclick="switchTab('employees')">♙ Employees <span id="adminResignBadge" class="status absent" style="margin-left:auto;font-size:9px">1 exit req</span></div>
+        <div class="side-item" data-tab="hr-documents" onclick="switchTab('hr-documents')">📄 Required Documents <span id="hrDocsBadge" class="status late" style="display:none;margin-left:auto;font-size:9px">0</span></div>
+        <div class="side-item" data-tab="sector-bills" onclick="switchTab('sector-bills')">🧾 Bills & Revenue Ledger <span id="adminBillsBadge" class="status present" style="margin-left:auto;font-size:9px">0</span></div>
         <div class="side-item" data-tab="attendance" onclick="switchTab('attendance')">◷ Attendance & Leaves</div>
         <div class="side-item" data-tab="assignments" onclick="switchTab('assignments')">▤ Work assignments <span id="adminWorkloadAlertBadge" class="status absent" style="display:none;margin-left:auto;font-size:9px">1 load req</span></div>
         <div class="side-item" data-tab="shifts" onclick="switchTab('shifts')">⇄ Shifts & schedules</div>
@@ -474,8 +478,16 @@ button, input, select, textarea { font: inherit; }
         <div class="side-item" data-tab="settings" onclick="switchTab('settings')">⚙ Organization settings</div>
       </div>
 
+      <div id="receptionSidebarNav" class="hidden">
+        <div class="side-item active" data-tab="reception-desk" onclick="switchTab('reception-desk')">🛎️ <span id="receptionNavLabel">Reception / Ops Desk</span></div>
+        <div class="side-item" data-tab="reception-beds" onclick="switchTab('reception-beds')">🛏️ <span id="receptionBedsNavLabel">Beds & Booking</span></div>
+        <div class="side-item" data-tab="reception-staff" onclick="switchTab('reception-staff')">👨‍⚕️ <span id="receptionStaffNavLabel">Doctors Status</span></div>
+        <div class="side-item" data-tab="reception-bills" onclick="switchTab('reception-bills')">🧾 Bills & Receipts</div>
+      </div>
+
       <div id="empSidebarNav" class="hidden">
         <div class="side-item active" data-tab="emp-overview" onclick="switchTab('emp-overview')">👤 My Space Overview</div>
+        <div class="side-item" data-tab="emp-documents" onclick="switchTab('emp-documents')">📄 My Documents <span id="empDocsPendingBadge" class="status late" style="display:none;margin-left:auto;font-size:9px">0</span></div>
         <div class="side-item" data-tab="emp-clock" onclick="switchTab('emp-clock')">⏱️ Check-In & Attendance</div>
         <div class="side-item" data-tab="emp-leaves" onclick="switchTab('emp-leaves')">🌴 Leave Center & Balances</div>
         <div class="side-item" data-tab="emp-tasks" onclick="switchTab('emp-tasks')">📋 My Assigned Tasks <span id="empLoadCapacityBadge" class="status late" style="display:none;margin-left:auto;font-size:9px">Full Load</span></div>
@@ -577,7 +589,10 @@ button, input, select, textarea { font: inherit; }
 
       <section id="view-super-security" class="view-section hidden">
         <div class="dash-head"><div><h1>Global Platform Security</h1></div></div>
-        <div class="panel"><p>Multi-Tenant Partitioned Data Isolation.</p></div>
+        <div class="panel">
+          <h3>Multi-Tenant Security Policy</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.6">All organizations operate with strict tenant isolation, role-based access control (RBAC), and retention auditing for employee deletions.</p>
+        </div>
       </section>
 
       <!-- SECTOR ADMIN VIEWS -->
@@ -743,6 +758,169 @@ button, input, select, textarea { font: inherit; }
                 </tr>
               </thead>
               <tbody id="hrRequestsTableRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- HR & ADMIN: REQUIRED DOCUMENTS REQUEST & TRACKING -->
+      <section id="view-hr-documents" class="view-section hidden">
+        <div class="dash-head">
+          <div>
+            <h1>📄 Employee Required Documents</h1>
+            <div class="sub">HR & Admin can request specific documents from employees and review uploaded files.</div>
+          </div>
+          <button class="btn btn-blue" onclick="openRequestDocumentModal()">+ Request Document from Employee</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>REQ ID</th>
+                  <th>EMPLOYEE</th>
+                  <th>DOCUMENT NAME</th>
+                  <th>INSTRUCTIONS / NOTES</th>
+                  <th>STATUS</th>
+                  <th>UPLOADED FILE</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="hrDocumentsTableRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN & HR: SECTOR BILLS & REVENUE LEDGER -->
+      <section id="view-sector-bills" class="view-section hidden">
+        <div class="dash-head">
+          <div>
+            <h1>🧾 Bills & Revenue Ledger</h1>
+            <div class="sub">Live reflection of all Reception / Operations bills, OP registrations, transfers, payment modes, and printable receipts.</div>
+          </div>
+          <button class="btn btn-blue" onclick="window.print()">🖨 Print Ledger</button>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="label">TOTAL BILLS</div><div class="value" id="kBillsCount">0</div><div class="trend">Recorded in this org</div></div>
+          <div class="kpi"><div class="label">TOTAL REVENUE</div><div class="value" id="kBillsTotal" style="color:var(--green)">₹ 0</div><div class="trend">Collected (Cash/UPI/Card)</div></div>
+          <div class="kpi"><div class="label">CASH COLLECTED</div><div class="value" id="kBillsCash">₹ 0</div><div class="trend">Cash payments</div></div>
+          <div class="kpi"><div class="label">UPI / CARD</div><div class="value" id="kBillsDigital" style="color:var(--blue)">₹ 0</div><div class="trend">Digital payments</div></div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>BILL NO</th>
+                  <th>DATE / TIME</th>
+                  <th>CATEGORY</th>
+                  <th>CUSTOMER / PARTY</th>
+                  <th>DETAILS</th>
+                  <th>AMOUNT (₹)</th>
+                  <th>PAYMENT MODE</th>
+                  <th>STATUS</th>
+                  <th>RECEIPT</th>
+                </tr>
+              </thead>
+              <tbody id="adminBillsTableRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECEPTION / SECTOR OPERATIONS DESK -->
+      <section id="view-reception-desk" class="view-section hidden">
+        <div class="dash-head">
+          <div>
+            <h1 id="receptionDeskTitle">🛎️ Reception & Operations Desk</h1>
+            <div class="sub" id="receptionDeskSubtitle">Tailored intake, appointments, transfers, and instant billing with printable receipts.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" style="background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1" onclick="switchTab('reception-beds')">🛏 Beds / Units</button>
+            <button class="btn" style="background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1" onclick="switchTab('reception-staff')">👨‍⚕️ Staff Status</button>
+            <button class="btn btn-blue" onclick="switchTab('reception-bills')">View All Bills →</button>
+          </div>
+        </div>
+        <div id="receptionDeskContent"></div>
+      </section>
+
+      <!-- RECEPTION: DEDICATED BEDS / RESOURCES BOOKING PAGE -->
+      <section id="view-reception-beds" class="view-section hidden">
+        <div class="dash-head">
+          <div>
+            <h1 id="receptionBedsTitle">🛏️ Live Beds & Booking</h1>
+            <div class="sub" id="receptionBedsSubtitle">View available and occupied units, enter full patient/client details when booking, or vacate with one click.</div>
+          </div>
+          <button class="btn btn-blue" onclick="switchTab('reception-desk')">← Back to Billing Desk</button>
+        </div>
+        <div id="receptionBedsContent"></div>
+      </section>
+
+      <!-- RECEPTION: DEDICATED DOCTORS / STAFF AVAILABILITY PAGE -->
+      <section id="view-reception-staff" class="view-section hidden">
+        <div class="dash-head">
+          <div>
+            <h1 id="receptionStaffTitle">👨‍⚕️ Doctors & Staff Availability</h1>
+            <div class="sub" id="receptionStaffSubtitle">Check whether each doctor or staff member is present today, view shift & clock-in info, and toggle availability.</div>
+          </div>
+          <button class="btn btn-blue" onclick="switchTab('reception-desk')">← Back to Billing Desk</button>
+        </div>
+        <div id="receptionStaffContent"></div>
+      </section>
+
+      <!-- RECEPTION: BILLS & RECEIPTS -->
+      <section id="view-reception-bills" class="view-section hidden">
+        <div class="dash-head">
+          <div>
+            <h1>🧾 Bills & Printable Receipts</h1>
+            <div class="sub">All bills generated from this desk. They are automatically reflected in the HR and Admin dashboards.</div>
+          </div>
+          <button class="btn btn-blue" onclick="switchTab('reception-desk')">+ Create New Bill</button>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>BILL NO</th>
+                  <th>DATE / TIME</th>
+                  <th>CATEGORY</th>
+                  <th>PARTY</th>
+                  <th>DETAILS</th>
+                  <th>AMOUNT (₹)</th>
+                  <th>MODE</th>
+                  <th>RECEIPT</th>
+                </tr>
+              </thead>
+              <tbody id="receptionBillsTableRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- EMPLOYEE: MY REQUIRED DOCUMENTS -->
+      <section id="view-emp-documents" class="view-section hidden">
+        <div class="dash-head">
+          <div>
+            <h1>📄 My Required Documents</h1>
+            <div class="sub">Upload documents requested by HR or Admin. Your status updates immediately for review.</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>REQ ID</th>
+                  <th>DOCUMENT NAME</th>
+                  <th>INSTRUCTIONS</th>
+                  <th>STATUS</th>
+                  <th>UPLOADED FILE</th>
+                  <th>ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="empDocumentsTableRows"></tbody>
             </table>
           </div>
         </div>
@@ -917,6 +1095,7 @@ button, input, select, textarea { font: inherit; }
           <div style="display:flex;gap:8px;margin-top:12px"><input id="empChatInput" placeholder="Write message to Sector Admin..." style="flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px"><button class="btn btn-blue" onclick="sendEmpDirectMessage()">Send</button></div>
         </div>
       </section>
+
       <section id="view-settings" class="view-section hidden">
         <div class="dash-head">
           <div>
@@ -1055,7 +1234,7 @@ button, input, select, textarea { font: inherit; }
 <div id="toast">Operation completed successfully</div>
 
 <script>
-// Core multi-sector data store and full functionality (preserved from your original file)
+// Core multi-sector data store
 const INITIAL_ORGANIZATIONS = {
   "HOSP-001": {
     orgId: "HOSP-001", sector: "Hospital", name: "Apex Healthcare & Research Institute (Main Branch)", adminUser: "admin", adminPass: "admin123", icon: "🏥", totalStaff: 248, present: 221, working: 187, late: 16, absent: 27, departments: ["Emergency", "Nursing", "Diagnostics", "Pharmacy"],
@@ -1105,7 +1284,7 @@ let currentUserRole = "admin";
 let currentEmployeeId = "E-1024";
 let adminActiveChatEmpId = "E-1024";
 let botChatHistory = [];
-let botIsAwaitingReply = false;
+let monthlyPayslipStatus = {};
 
 window.onload = function() {
   populateSectorDropdown();
@@ -1147,7 +1326,12 @@ function populateSectorDropdown() {
   sel.innerHTML = getSectorCategories().map(cat => `<option value="${cat}">${(sectorMeta[cat] || { icon: "🏢" }).icon} ${cat}</option>`).join("") + `<option value="Other">⚡ Other (Super Admin Root)</option>`;
 }
 
-function openLogin(chosenSector, chosenOrgId) { populateSectorDropdown(); if (chosenSector) document.getElementById("sectorSelect").value = chosenSector; updateDemo(chosenOrgId); document.getElementById("loginModal").classList.remove("hidden"); }
+function openLogin(chosenSector, chosenOrgId) {
+  populateSectorDropdown();
+  if (chosenSector) document.getElementById("sectorSelect").value = chosenSector;
+  updateDemo(chosenOrgId);
+  document.getElementById("loginModal").classList.remove("hidden");
+}
 function closeLogin() { document.getElementById("loginModal").classList.add("hidden"); }
 
 function updateDemo(prefilledOrgId) {
@@ -1156,19 +1340,36 @@ function updateDemo(prefilledOrgId) {
   const orgSel = document.getElementById("orgSelect");
   const userInput = document.getElementById("username");
   const passInput = document.getElementById("password");
-  if (s === "Other") { if (orgSel) orgSel.style.display = "none"; if (orgInput) { orgInput.style.display = "block"; orgInput.value = "SUPER-ROOT"; } userInput.value = "superadmin"; passInput.value = "superadmin123"; return; }
+  if (s === "Other") {
+    if (orgSel) orgSel.style.display = "none";
+    if (orgInput) { orgInput.style.display = "block"; orgInput.value = "SUPER-ROOT"; }
+    userInput.value = "superadmin"; passInput.value = "superadmin123";
+    document.getElementById("demoNote").innerHTML = `<b>Super Admin (Root) Credentials:</b><br>- User: <code>superadmin</code> | Pass: <code>superadmin123</code>`;
+    return;
+  }
   const matchingOrgs = Object.values(organizations).filter(o => o.sector === s);
   const activeOrg = (prefilledOrgId && organizations[prefilledOrgId]) ? organizations[prefilledOrgId] : (matchingOrgs[0] || organizations["HOSP-001"]);
-  if (orgSel) { orgSel.style.display = "block"; orgSel.innerHTML = matchingOrgs.map(o => `<option value="${o.orgId}">${o.orgId} — ${o.name}</option>`).join(""); orgSel.value = activeOrg.orgId; }
+  if (orgSel) {
+    orgSel.style.display = "block";
+    orgSel.innerHTML = matchingOrgs.map(o => `<option value="${o.orgId}">${o.orgId} — ${o.name}</option>`).join("");
+    orgSel.value = activeOrg.orgId;
+  }
   if (orgInput) orgInput.value = activeOrg.orgId;
   userInput.value = activeOrg.adminUser; passInput.value = activeOrg.adminPass;
   const demoEmp = (activeOrg.employees && activeOrg.employees.length > 0) ? activeOrg.employees[0].id : "E-1024";
-  document.getElementById("demoNote").innerHTML = `<b>Credentials for ${s} (${activeOrg.orgId}):</b><br>- <b>Admin:</b> User: <code>${activeOrg.adminUser}</code> | Pass: <code>${activeOrg.adminPass}</code><br>- <b>HR:</b> User: <code>hr</code> | Pass: <code>hr123</code><br>- <b>Staff ID:</b> User: <code>${demoEmp}</code> | Pass: <code>password123</code>`;
+  document.getElementById("demoNote").innerHTML = `<b>Credentials for ${s} (${activeOrg.orgId}):</b><br>- <b>Admin:</b> User: <code>${activeOrg.adminUser}</code> | Pass: <code>${activeOrg.adminPass}</code><br>- <b>HR:</b> User: <code>hr</code> | Pass: <code>hr123</code><br>- <b>${s === "Hospital" ? "Reception (OP)" : "Operations / Reception"}:</b> User: <code>reception</code> | Pass: <code>reception123</code><br>- <b>Staff ID:</b> User: <code>${demoEmp}</code> | Pass: <code>password123</code>`;
 }
 
 function handleOrgSelectChange() {
   const sel = document.getElementById("orgSelect"), inp = document.getElementById("org");
-  if (sel && inp) { inp.value = sel.value; const orgObj = organizations[sel.value]; if (orgObj) { document.getElementById("username").value = orgObj.adminUser; document.getElementById("password").value = orgObj.adminPass; } }
+  if (sel && inp) {
+    inp.value = sel.value;
+    const orgObj = organizations[sel.value];
+    if (orgObj) {
+      document.getElementById("username").value = orgObj.adminUser;
+      document.getElementById("password").value = orgObj.adminPass;
+    }
+  }
 }
 
 async function login() {
@@ -1177,30 +1378,108 @@ async function login() {
   const userInput = (document.getElementById("username").value || "").trim();
   const passInput = (document.getElementById("password").value || "").trim();
   if (!userInput) return showToast("Please enter username or employee ID");
-  if (userInput.toLowerCase() === "superadmin" || chosenSector === "Other") { if (passInput !== "superadmin123") return showToast("Invalid password for Super Admin!"); currentUserRole = "superadmin"; return completeLogin("super-overview", "Authenticated as Platform Super Administrator (Root)"); }
+  if (userInput.toLowerCase() === "superadmin" || chosenSector === "Other") {
+    if (passInput !== "superadmin123") return showToast("Invalid password for Super Admin!");
+    currentUserRole = "superadmin";
+    return completeLogin("super-overview", "Authenticated as Platform Super Administrator (Root)");
+  }
   const targetOrg = organizations[enteredOrgId] || Object.values(organizations).find(o => o.sector === chosenSector);
   if (!targetOrg) return showToast(`Organization ID ${enteredOrgId} does not exist`);
   currentOrgId = targetOrg.orgId;
-  if (userInput.toLowerCase() === targetOrg.adminUser.toLowerCase() || userInput.toLowerCase() === "admin") { if (passInput !== targetOrg.adminPass && passInput !== "admin123") return showToast("Invalid password for Sector Admin!"); currentUserRole = "admin"; return completeLogin("dashboard", `Signed in as ${targetOrg.sector} Admin (${targetOrg.orgId})`); }
-  if (userInput.toLowerCase() === "hr") { if (passInput !== "hr123") return showToast("Invalid password for HR!"); currentUserRole = "hr"; return completeLogin("dashboard", `Signed in as ${targetOrg.sector} HR (${targetOrg.orgId})`); }
+  if (userInput.toLowerCase() === targetOrg.adminUser.toLowerCase() || userInput.toLowerCase() === "admin") {
+    if (passInput !== targetOrg.adminPass && passInput !== "admin123") return showToast("Invalid password for Sector Admin!");
+    currentUserRole = "admin";
+    return completeLogin("dashboard", `Signed in as ${targetOrg.sector} Admin (${targetOrg.orgId})`);
+  }
+  if (userInput.toLowerCase() === "hr") {
+    if (passInput !== "hr123") return showToast("Invalid password for HR!");
+    currentUserRole = "hr";
+    return completeLogin("dashboard", `Signed in as ${targetOrg.sector} HR (${targetOrg.orgId})`);
+  }
+  if (userInput.toLowerCase() === "reception") {
+    if (passInput !== "reception123") return showToast("Invalid password for Reception / Ops!");
+    currentUserRole = "reception";
+    return completeLogin("reception-desk", `Signed in as ${targetOrg.sector} Reception / Ops (${targetOrg.orgId})`);
+  }
   const matchedEmp = (targetOrg.employees || []).find(e => (e.id.toLowerCase() === userInput.toLowerCase() || e.name.toLowerCase() === userInput.toLowerCase()) && (e.password === passInput || passInput === "password123"));
-  if (matchedEmp) { currentUserRole = "employee"; currentEmployeeId = matchedEmp.id; return completeLogin("emp-overview", `Welcome back, ${matchedEmp.name} (${matchedEmp.id})`); }
+  if (matchedEmp) {
+    currentUserRole = "employee";
+    currentEmployeeId = matchedEmp.id;
+    return completeLogin("emp-overview", `Welcome back, ${matchedEmp.name} (${matchedEmp.id})`);
+  }
   showToast(`Invalid credentials for Organization ID ${enteredOrgId}`);
 }
 
-function completeLogin(targetTab, toastMsg) { document.getElementById("loginModal").classList.add("hidden"); document.getElementById("landing").classList.add("hidden"); document.getElementById("dashboard").classList.remove("hidden"); applyRoleNav(); switchTab(targetTab); initSectorBotSession(); showToast(toastMsg); }
+function completeLogin(targetTab, toastMsg) {
+  document.getElementById("loginModal").classList.add("hidden");
+  document.getElementById("landing").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  applyRoleNav();
+  switchTab(targetTab);
+  initSectorBotSession();
+  showToast(toastMsg);
+}
 
 function applyRoleNav() {
-  const superNav = document.getElementById("superAdminNav"), adminNav = document.getElementById("adminSidebarNav"), empNav = document.getElementById("empSidebarNav");
+  const superNav = document.getElementById("superAdminNav"), adminNav = document.getElementById("adminSidebarNav"), empNav = document.getElementById("empSidebarNav"), recNav = document.getElementById("receptionSidebarNav");
   const badgeArea = document.getElementById("headerRoleBadgeArea"), sideBrand = document.getElementById("sideBrandLabel");
   const avatar = document.getElementById("headerAvatar"), uName = document.getElementById("headerUserName"), uRole = document.getElementById("headerUserRole");
   const aiWidget = document.getElementById("aiSupportWidget"), btnHeaderAskBot = document.getElementById("btnHeaderAskBot");
-  superNav.classList.add("hidden"); adminNav.classList.add("hidden"); empNav.classList.add("hidden");
+  superNav.classList.add("hidden"); adminNav.classList.add("hidden"); empNav.classList.add("hidden"); if (recNav) recNav.classList.add("hidden");
   const org = organizations[currentOrgId] || Object.values(organizations)[0];
-  if (currentUserRole === "superadmin") { superNav.classList.remove("hidden"); sideBrand.textContent = "SUPER ADMIN CONSOLE"; badgeArea.innerHTML = `<span class="pill-purple">⚡ Platform Super Admin (Root)</span>`; avatar.className = "avatar avatar-purple"; avatar.textContent = "SA"; uName.textContent = "Super Admin (Root)"; uRole.textContent = "Multi-Sector Controller"; aiWidget?.classList.add("hidden"); btnHeaderAskBot?.classList.add("hidden"); renderSuperFleet(); renderSuperSectorsView(); renderSuperQueriesView(); renderSuperRetentionsView(); }
-  else if (currentUserRole === "admin") { adminNav.classList.remove("hidden"); sideBrand.textContent = "CONTROL CENTER"; badgeArea.innerHTML = `<span class="pill">${org.icon || '🏢'} ${org.sector} (${org.orgId})</span>`; avatar.className = "avatar"; avatar.textContent = "AD"; uName.textContent = `${org.sector} Admin (${org.adminUser})`; uRole.textContent = `Org ID: ${org.orgId}`; aiWidget?.classList.remove("hidden"); btnHeaderAskBot?.classList.remove("hidden"); renderAllSectorAdminViews(); }
-  else if (currentUserRole === "hr") { adminNav.classList.remove("hidden"); sideBrand.textContent = "HR CONTROL CENTER"; badgeArea.innerHTML = `<span class="pill-amber">${org.icon || '🏢'} HR • ${org.sector} (${org.orgId})</span>`; avatar.className = "avatar"; avatar.style.background = "#fef3c7"; avatar.style.color = "#b45309"; avatar.textContent = "HR"; uName.textContent = `${org.sector} HR`; uRole.textContent = `Org ID: ${org.orgId} (Approval Mode)`; aiWidget?.classList.remove("hidden"); btnHeaderAskBot?.classList.remove("hidden"); renderAllSectorAdminViews(); }
-  else { empNav.classList.remove("hidden"); sideBrand.textContent = "EMPLOYEE SELF-SERVICE"; badgeArea.innerHTML = `<span class="pill">${org.icon || '🏢'} ${org.sector} (${org.orgId})</span>`; avatar.className = "avatar"; const emp = (org.employees || []).find(e => e.id === currentEmployeeId) || org.employees[0]; avatar.textContent = emp.name.split(" ").map(n => n[0]).join("").slice(0, 2); uName.textContent = emp.name; uRole.textContent = `${emp.id} · ${emp.dept}`; aiWidget?.classList.remove("hidden"); btnHeaderAskBot?.classList.remove("hidden"); renderEmployeeAllViews(); }
+  if (currentUserRole === "superadmin") {
+    superNav.classList.remove("hidden");
+    sideBrand.textContent = "SUPER ADMIN CONSOLE";
+    badgeArea.innerHTML = `<span class="pill-purple">⚡ Platform Super Admin (Root)</span>`;
+    avatar.className = "avatar avatar-purple"; avatar.textContent = "SA";
+    uName.textContent = "Super Admin (Root)"; uRole.textContent = "Multi-Sector Controller";
+    aiWidget?.classList.add("hidden"); btnHeaderAskBot?.classList.add("hidden");
+    renderSuperFleet(); renderSuperSectorsView(); renderSuperQueriesView(); renderSuperRetentionsView();
+  } else if (currentUserRole === "admin") {
+    adminNav.classList.remove("hidden");
+    sideBrand.textContent = "CONTROL CENTER";
+    badgeArea.innerHTML = `<span class="pill">${org.icon || '🏢'} ${org.sector} (${org.orgId})</span>`;
+    avatar.className = "avatar"; avatar.style.background = "#dbeafe"; avatar.style.color = "#1d4ed8"; avatar.textContent = "AD";
+    uName.textContent = `${org.sector} Admin (${org.adminUser})`; uRole.textContent = `Org ID: ${org.orgId}`;
+    aiWidget?.classList.remove("hidden"); btnHeaderAskBot?.classList.remove("hidden");
+    renderAllSectorAdminViews();
+  } else if (currentUserRole === "hr") {
+    adminNav.classList.remove("hidden");
+    sideBrand.textContent = "HR CONTROL CENTER";
+    badgeArea.innerHTML = `<span class="pill-amber">${org.icon || '🏢'} HR • ${org.sector} (${org.orgId})</span>`;
+    avatar.className = "avatar"; avatar.style.background = "#fef3c7"; avatar.style.color = "#b45309"; avatar.textContent = "HR";
+    uName.textContent = `${org.sector} HR`; uRole.textContent = `Org ID: ${org.orgId} (Approval Mode)`;
+    aiWidget?.classList.remove("hidden"); btnHeaderAskBot?.classList.remove("hidden");
+    renderAllSectorAdminViews();
+  } else if (currentUserRole === "reception") {
+    if (recNav) recNav.classList.remove("hidden");
+    const isHospital = org.sector === "Hospital";
+    sideBrand.textContent = isHospital ? "RECEPTION / OP DESK" : "OPERATIONS DESK";
+    const recLabel = document.getElementById("receptionNavLabel");
+    if (recLabel) recLabel.textContent = isHospital ? "OP Registration & Billing" : `${org.sector} Ops & Billing`;
+    const bedsLabel = document.getElementById("receptionBedsNavLabel");
+    if (bedsLabel) bedsLabel.textContent = isHospital ? "Beds & Booking" : `${org.sector} Units / Booking`;
+    const staffLabel = document.getElementById("receptionStaffNavLabel");
+    if (staffLabel) staffLabel.textContent = isHospital ? "Doctors Status" : "Staff Status";
+    badgeArea.innerHTML = `<span class="pill">${org.icon || '🛎️'} Reception • ${org.sector} (${org.orgId})</span>`;
+    avatar.className = "avatar"; avatar.style.background = "#dcfce7"; avatar.style.color = "#15803d"; avatar.textContent = "RC";
+    uName.textContent = `${org.sector} Reception`; uRole.textContent = `Org ID: ${org.orgId}`;
+    aiWidget?.classList.remove("hidden"); btnHeaderAskBot?.classList.remove("hidden");
+    renderReceptionDeskView();
+    renderReceptionBedsView();
+    renderReceptionStaffView();
+    renderSectorBillsViews();
+  } else {
+    empNav.classList.remove("hidden");
+    sideBrand.textContent = "EMPLOYEE SELF-SERVICE";
+    badgeArea.innerHTML = `<span class="pill">${org.icon || '🏢'} ${org.sector} (${org.orgId})</span>`;
+    avatar.className = "avatar"; avatar.style.background = "#dbeafe"; avatar.style.color = "#1d4ed8";
+    const emp = (org.employees || []).find(e => e.id === currentEmployeeId) || org.employees[0];
+    avatar.textContent = emp.name.split(" ").map(n => n[0]).join("").slice(0, 2);
+    uName.textContent = emp.name; uRole.textContent = `${emp.id} · ${emp.dept}`;
+    aiWidget?.classList.remove("hidden"); btnHeaderAskBot?.classList.remove("hidden");
+    renderEmployeeAllViews();
+  }
 }
 
 function toggleMobileSidebar(forceState) {
@@ -1222,12 +1501,17 @@ function switchTab(tabName) {
   if (activeView) activeView.classList.remove("hidden");
 
   if (currentUserRole === "superadmin") {
-    if (tabName === "super-overview" && typeof renderSuperFleet === "function") renderSuperFleet();
-    if (tabName === "super-sectors" && typeof renderSuperSectorsView === "function") renderSuperSectorsView();
-    if (tabName === "super-queries" && typeof renderSuperQueriesView === "function") renderSuperQueriesView();
-    if (tabName === "super-retentions" && typeof renderSuperRetentionsView === "function") renderSuperRetentionsView();
+    if (tabName === "super-overview") renderSuperFleet();
+    if (tabName === "super-sectors") renderSuperSectorsView();
+    if (tabName === "super-queries") renderSuperQueriesView();
+    if (tabName === "super-retentions") renderSuperRetentionsView();
   } else if (currentUserRole === "admin" || currentUserRole === "hr") {
     renderAllSectorAdminViews();
+  } else if (currentUserRole === "reception") {
+    if (tabName === "reception-desk") renderReceptionDeskView();
+    if (tabName === "reception-beds") renderReceptionBedsView();
+    if (tabName === "reception-staff") renderReceptionStaffView();
+    if (tabName === "reception-bills") renderSectorBillsViews();
   } else if (currentUserRole === "employee") {
     renderEmployeeAllViews();
   }
@@ -1257,19 +1541,34 @@ function renderAllSectorAdminViews() {
   if (document.getElementById("settingOrgNameInput")) document.getElementById("settingOrgNameInput").value = org.name;
   if (document.getElementById("settingOrgIdInput")) document.getElementById("settingOrgIdInput").value = org.orgId;
 
-  if (typeof renderDashEmployees === "function") renderDashEmployees();
+  renderDashEmployees();
   renderEmployeeDirectory();
   renderAttendanceLogs();
-  if (typeof renderWorkAssignments === "function") renderWorkAssignments();
-  if (typeof renderShiftsRoster === "function") renderShiftsRoster();
+  renderWorkAssignments();
+  renderShiftsRoster();
   renderReportsView();
   renderPayslips();
   renderAdminResignationsQueue();
   renderHrRequestsView();
-  if (typeof renderAdminTicketsView === "function") renderAdminTicketsView();
+  renderHrDocumentsView();
+  renderSectorBillsViews();
+  renderAdminTicketsView();
   renderAdminChatView();
   populateBiometricEmpDropdown();
-  if (typeof renderChart === "function") renderChart();
+  renderChart();
+}
+
+// ==============================================================
+// PAYSLIPS & SALARY CALCULATION
+// ==============================================================
+function getPayslipRecord(orgId, month, empId) {
+  return monthlyPayslipStatus?.[orgId]?.[month]?.[empId] || "Not Generated";
+}
+
+function setPayslipRecord(orgId, month, empId, status) {
+  if (!monthlyPayslipStatus[orgId]) monthlyPayslipStatus[orgId] = {};
+  if (!monthlyPayslipStatus[orgId][month]) monthlyPayslipStatus[orgId][month] = {};
+  monthlyPayslipStatus[orgId][month][empId] = status;
 }
 
 function renderPayslips() {
@@ -1309,19 +1608,6 @@ function renderPayslips() {
 
   const summary = document.getElementById("payrollApprovalSummary");
   if (summary) summary.textContent = `${approvedCount} / ${list.length} Approved`;
-}
-
-// Monthly payslip generation & approval store (keyed by orgId -> month -> empId)
-let monthlyPayslipStatus = {};
-
-function getPayslipRecord(orgId, month, empId) {
-  return monthlyPayslipStatus?.[orgId]?.[month]?.[empId] || "Not Generated";
-}
-
-function setPayslipRecord(orgId, month, empId, status) {
-  if (!monthlyPayslipStatus[orgId]) monthlyPayslipStatus[orgId] = {};
-  if (!monthlyPayslipStatus[orgId][month]) monthlyPayslipStatus[orgId][month] = {};
-  monthlyPayslipStatus[orgId][month][empId] = status;
 }
 
 function generateSinglePayslip(empId) {
@@ -1367,17 +1653,8 @@ function exportPayslipsCSV() {
     const c = calculateAttendanceSalary(e);
     const status = getPayslipRecord(currentOrgId, month, e.id);
     return [
-      org.orgId,
-      month,
-      e.id,
-      `"${e.name}"`,
-      `"${e.role}"`,
-      `"${e.dept}"`,
-      e.attendedDays,
-      e.totalDays,
-      e.basePay,
-      c.netSalary,
-      status
+      org.orgId, month, e.id, `"${e.name}"`, `"${e.role}"`, `"${e.dept}"`,
+      e.attendedDays, e.totalDays, e.basePay, c.netSalary, status
     ].join(",");
   });
   const csv = [headers.join(","), ...rows].join("\n");
@@ -1400,7 +1677,6 @@ function viewDetailedPayslip(empId) {
   const c = calculateAttendanceSalary(emp);
   const status = getPayslipRecord(currentOrgId, month, emp.id);
 
-  // Itemized Earnings Breakdown
   const totalDays = emp.totalDays || 26;
   const attendedDays = typeof emp.attendedDays === 'number' ? emp.attendedDays : 24;
   const absentDays = Math.max(0, totalDays - attendedDays);
@@ -1410,7 +1686,6 @@ function viewDetailedPayslip(empId) {
   const overtimePay = emp.otPay || 0;
   const grossMonthlyEarnings = emp.basePay + overtimePay;
 
-  // Itemized Deductions Breakdown
   const lopDeduction = Math.round(c.perDay * absentDays);
   const totalStaticDeductions = emp.deductions || 0;
   const pfDeduction = Math.round(totalStaticDeductions * 0.45);
@@ -1474,12 +1749,13 @@ function viewDetailedPayslip(empId) {
       </div>
 
       <div style="font-size:10.5px;color:var(--muted);text-align:center;margin-bottom:12px">
-        Per-Day Rate: ₹ ${c.perDay.toLocaleString('en-IN')} • Formula: (Monthly Base ÷ Total Days) × Attended Days + Overtime − Deductions. This is a computer-generated payslip.
+        Per-Day Rate: ₹ ${c.perDay.toLocaleString('en-IN')} • Formula: (Monthly Base ÷ Total Days) × Attended Days + Overtime − Deductions.
       </div>
       <button class="btn btn-blue" style="width:100%" onclick="window.print()">🖨 Print / Save as PDF</button>
     </div>`;
   document.getElementById("universalModal").classList.remove("hidden");
 }
+
 function renderEmployeePayslipsView() {
   const t = document.getElementById("empPayslipSummaryRows");
   if (!t) return;
@@ -1539,8 +1815,358 @@ function renderEmployeePayslipsView() {
   }
 }
 
-function renderEmployeeDirectory() { const t = document.getElementById("employeeDirectoryRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId]?.employees || []).map(e => { const c = calculateAttendanceSalary(e); return `<tr><td><b>${e.id}</b></td><td><b>${escapeHtml(e.name)}</b></td><td>${escapeHtml(e.dept)}</td><td>${escapeHtml(e.role)}</td><td>${escapeHtml(e.shift)}</td><td><code>${escapeHtml(e.password)}</code></td><td>${e.attendedDays} / ${e.totalDays}</td><td>₹ ${e.basePay.toLocaleString('en-IN')} / ₹ ${c.perDay}</td><td><b style="color:var(--green)">₹ ${c.netSalary.toLocaleString('en-IN')}</b></td><td><button class="action action-danger" onclick="initiateAdminEmployeeDeletion('${e.id}')">Delete</button></td></tr>`; }).join(""); }
+// ==============================================================
+// EMPLOYEES, DELETION AUDIT & ADD EMPLOYEE MODAL
+// ==============================================================
+function renderEmployeeDirectory() {
+  const t = document.getElementById("employeeDirectoryRows");
+  if (!t) return;
+  t.innerHTML = (organizations[currentOrgId]?.employees || []).map(e => {
+    const c = calculateAttendanceSalary(e);
+    return `<tr><td><b>${e.id}</b></td><td><b>${escapeHtml(e.name)}</b></td><td>${escapeHtml(e.dept)}</td><td>${escapeHtml(e.role)}</td><td>${escapeHtml(e.shift)}</td><td><code>${escapeHtml(e.password)}</code></td><td>${e.attendedDays} / ${e.totalDays}</td><td>₹ ${e.basePay.toLocaleString('en-IN')} / ₹ ${c.perDay}</td><td><b style="color:var(--green)">₹ ${c.netSalary.toLocaleString('en-IN')}</b></td><td><button class="action action-danger" onclick="initiateAdminEmployeeDeletion('${e.id}')">Delete</button></td></tr>`;
+  }).join("");
+}
 
+function openAddEmployeeModal() {
+  const org = organizations[currentOrgId];
+  if (!org) return;
+  const isHr = currentUserRole === "hr";
+  const depts = org.departments || ["Operations"];
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>${isHr ? 'Request New Employee (HR Approval)' : '+ Add Employee (With Credentials)'}</h3>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>Employee ID *</label><input id="newEmpId" placeholder="e.g. E-1099"></div>
+      <div><label>Full Name *</label><input id="newEmpName" placeholder="e.g. Kiran Kumar"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>Department</label><select id="newEmpDept">${depts.map(d => `<option>${escapeHtml(d)}</option>`).join("")}</select></div>
+      <div><label>Role / Designation *</label><input id="newEmpRole" placeholder="e.g. Staff Engineer"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>Assigned Shift</label><input id="newEmpShift" value="General (09:00 - 17:30)"></div>
+      <div><label>Monthly Base Pay (₹)</label><input id="newEmpPay" type="number" value="60000"></div>
+    </div>
+    <label>Temporary Password</label><input id="newEmpPass" value="password123">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="saveNewEmployee()">${isHr ? 'Send to Admin for Approval' : 'Add Employee'}</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
+
+function saveNewEmployee() {
+  const org = organizations[currentOrgId];
+  const id = (document.getElementById("newEmpId").value || "").trim().toUpperCase();
+  const name = (document.getElementById("newEmpName").value || "").trim();
+  const dept = document.getElementById("newEmpDept").value;
+  const role = (document.getElementById("newEmpRole").value || "Staff Member").trim();
+  const shift = (document.getElementById("newEmpShift").value || "General (09:00 - 17:30)").trim();
+  const basePay = Number(document.getElementById("newEmpPay").value) || 50000;
+  const password = (document.getElementById("newEmpPass").value || "password123").trim();
+
+  if (!id || !name) return showToast("Employee ID and Name are required!");
+  const newEmp = {
+    id, name, dept, role, shift, login: "09:00", logout: "—", task: "Onboarding",
+    status: "Present", basePay, attendedDays: 24, totalDays: 26, otPay: 0,
+    deductions: Math.round(basePay * 0.08), email: `${id.toLowerCase()}@org.com`,
+    password, casualLeaves: 6, sickLeaves: 4, privilegeLeaves: 10
+  };
+
+  if (currentUserRole === "hr") {
+    hrRequests.unshift({
+      id: `HRQ-${Math.floor(100 + Math.random() * 900)}`,
+      orgId: currentOrgId,
+      type: "Add New Employee",
+      actionType: "ADD_EMPLOYEE",
+      payload: newEmp,
+      submittedBy: `HR (${currentOrgId})`,
+      description: `Request to add ${name} (${id}) as ${role} in ${dept} at ₹${basePay.toLocaleString('en-IN')}/mo.`,
+      status: "Pending",
+      adminRemarks: ""
+    });
+    closeUniversalModal();
+    renderHrRequestsView();
+    showToast("Add Employee request sent to Sector Admin!");
+    return;
+  }
+
+  org.employees.unshift(newEmp);
+  org.totalStaff = (org.totalStaff || 0) + 1;
+  org.present = (org.present || 0) + 1;
+  closeUniversalModal();
+  renderAllSectorAdminViews();
+  showToast(`Employee ${name} (${id}) added!`);
+}
+
+function initiateAdminEmployeeDeletion(empId) {
+  const org = organizations[currentOrgId];
+  const emp = (org?.employees || []).find(e => e.id === empId);
+  if (!emp) return;
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>🚨 Initiate Deletion Request</h3>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted)">Removing <b>${escapeHtml(emp.name)} (${emp.id})</b> requires Super Admin confirmation.</p>
+    <label>Mandatory Reason for Removal *</label>
+    <textarea id="delEmpReasonInput" rows="3" placeholder="e.g. Contract Completed / Resignation Accepted / Policy Violation..."></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button>
+      <button class="btn btn-purple" style="background:#dc2626" onclick="confirmAdminEmployeeDeletion('${emp.id}')">Send Deletion Audit</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
+
+function confirmAdminEmployeeDeletion(empId) {
+  const reason = (document.getElementById("delEmpReasonInput")?.value || "").trim();
+  if (!reason) return showToast("Please provide a reason for deletion!");
+  const org = organizations[currentOrgId];
+  const emp = (org?.employees || []).find(e => e.id === empId);
+  if (!emp) return;
+
+  deletionAudits.unshift({
+    id: `DEL-${Math.floor(1000 + Math.random() * 9000)}`,
+    orgId: org.orgId,
+    sector: org.sector,
+    empId: emp.id,
+    empName: emp.name,
+    dept: emp.dept,
+    role: emp.role,
+    initiatedBy: `${currentUserRole.toUpperCase()} (${org.adminUser})`,
+    initiatedDate: new Date().toLocaleString(),
+    adminReason: reason,
+    status: "Pending Confirmation",
+    superReason: "",
+    resolvedDate: ""
+  });
+  closeUniversalModal();
+  showToast(`Deletion request for ${emp.name} sent to Super Admin Audit Desk!`);
+}
+
+// ==============================================================
+// WORK ASSIGNMENTS & SHIFTS MODALS
+// ==============================================================
+function openAssignTaskModal() {
+  const org = organizations[currentOrgId];
+  const emps = org?.employees || [];
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>+ Assign New Work Order</h3>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <label>Work Order Title *</label><input id="taskTitleInput" placeholder="e.g. Ward B Safety Audit">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>Zone / Location</label><input id="taskZoneInput" value="${escapeHtml(org.departments[0] || 'Main Zone')}"></div>
+      <div><label>Priority</label><select id="taskPriorityInput"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+    </div>
+    <label>Assign To Employee</label>
+    <select id="taskAssigneeInput">${emps.map(e => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.name)} (${e.id})</option>`).join("")}</select>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="saveNewTask()">Dispatch Task</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
+
+function saveNewTask() {
+  const title = (document.getElementById("taskTitleInput")?.value || "").trim();
+  if (!title) return showToast("Enter a task title!");
+  const org = organizations[currentOrgId];
+  org.tasks.unshift({
+    id: `TSK-${Math.floor(100 + Math.random() * 900)}`,
+    title,
+    zone: (document.getElementById("taskZoneInput")?.value || "General").trim(),
+    assignee: document.getElementById("taskAssigneeInput")?.value || "Staff",
+    priority: document.getElementById("taskPriorityInput")?.value || "Medium",
+    progress: 10,
+    status: "In Progress"
+  });
+  closeUniversalModal();
+  renderWorkAssignments();
+  showToast(`Work order "${title}" dispatched!`);
+}
+
+function openAddShiftModal() {
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>+ Add New Shift Window</h3>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <label>Shift Name *</label><input id="shiftNameInput" placeholder="e.g. Evening Swing Shift">
+    <label>Timings *</label><input id="shiftHoursInput" value="14:00 - 22:00">
+    <label>Required Staff Headcount</label><input id="shiftReqInput" type="number" value="25">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="saveNewShift()">Save Shift</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
+
+function saveNewShift() {
+  const name = (document.getElementById("shiftNameInput")?.value || "").trim();
+  const hours = (document.getElementById("shiftHoursInput")?.value || "").trim();
+  const required = Number(document.getElementById("shiftReqInput")?.value) || 10;
+  if (!name || !hours) return showToast("Enter shift name and timings!");
+  organizations[currentOrgId].shifts.push({
+    name, hours, required, allocated: required, status: "Optimal"
+  });
+  closeUniversalModal();
+  renderShiftsRoster();
+  showToast(`Shift "${name}" created!`);
+}
+
+// ==============================================================
+// TICKETS & WORKLOAD MODALS (FIXED)
+// ==============================================================
+function openRaiseTicketModal(isEmployee = true) {
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>🎫 Raise Support / Escalation Ticket</h3>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <label>Route To</label>
+    <select id="tktTarget">
+      <option value="Sector Admin">Sector Admin</option>
+      <option value="Super Admin">Super Admin (Escalation)</option>
+    </select>
+    <label>Priority</label>
+    <select id="tktPriority">
+      <option>Low</option>
+      <option selected>Medium</option>
+      <option>High</option>
+    </select>
+    <label>Subject *</label>
+    <input id="tktSubject" placeholder="Short summary of the issue...">
+    <label>Details *</label>
+    <textarea id="tktDetails" rows="4" placeholder="Describe the issue clearly..."></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="submitNewTicket(${isEmployee})">Submit Ticket</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
+
+function submitNewTicket(isEmployee) {
+  const subject = (document.getElementById("tktSubject")?.value || "").trim();
+  const details = (document.getElementById("tktDetails")?.value || "").trim();
+  const target = document.getElementById("tktTarget")?.value || "Sector Admin";
+  const priority = document.getElementById("tktPriority")?.value || "Medium";
+  if (!subject || !details) return showToast("Subject and details are required!");
+
+  const org = organizations[currentOrgId];
+  const emp = org.employees.find(e => e.id === currentEmployeeId);
+  const submitter = isEmployee && emp ? `${emp.name} (Staff ${emp.id})` : `${currentUserRole.toUpperCase()} (${org.adminUser})`;
+
+  supportQueries.unshift({
+    id: `QRY-${Math.floor(1000 + Math.random() * 9000)}`,
+    orgId: org.orgId,
+    sector: org.sector,
+    submitter,
+    submitterId: isEmployee && emp ? emp.id : org.adminUser,
+    role: currentUserRole,
+    target,
+    subject,
+    details,
+    priority,
+    status: "Open",
+    adminNotes: "",
+    response: "",
+    resolvedBy: ""
+  });
+
+  closeUniversalModal();
+  if (isEmployee) {
+    renderEmployeeTicketsView();
+    renderEmployeeRecentTicketsWidget();
+  } else {
+    renderAdminTicketsView();
+  }
+  showToast(`Ticket raised and routed to ${target}!`);
+}
+
+function renderEmployeeTicketsView() {
+  const tbody = document.getElementById("empTicketsTableRows");
+  if (!tbody) return;
+  const list = supportQueries.filter(q => q.orgId === currentOrgId && q.submitterId === currentEmployeeId);
+  tbody.innerHTML = list.length ? list.map(q => `
+    <tr>
+      <td><b>${q.id}</b></td>
+      <td><span class="pill" style="font-size:10px">${escapeHtml(q.target)}</span></td>
+      <td><b>${escapeHtml(q.subject)}</b></td>
+      <td><span class="status" style="${q.priority === 'High' ? 'background:#fee2e2;color:#b91c1c' : ''}">${q.priority}</span></td>
+      <td><span class="status ${q.status === 'Resolved' ? 'present' : 'open-status'}">${q.status}</span></td>
+      <td style="max-width:200px;white-space:normal">${escapeHtml(q.response || 'Pending review')}</td>
+      <td><button class="action" onclick="showToast('Viewing ticket ${q.id}')">View</button></td>
+    </tr>
+  `).join("") : `<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--muted)">You have not raised any tickets yet.</td></tr>`;
+}
+
+function renderEmployeeRecentTicketsWidget() {
+  const tbody = document.getElementById("empRecentTicketsWidgetRows");
+  if (!tbody) return;
+  const list = supportQueries.filter(q => q.orgId === currentOrgId && q.submitterId === currentEmployeeId).slice(0, 3);
+  tbody.innerHTML = list.length ? list.map(q => `
+    <tr>
+      <td><b>${q.id}</b></td>
+      <td><span class="pill" style="font-size:10px">${escapeHtml(q.target)}</span></td>
+      <td><b>${escapeHtml(q.subject)}</b></td>
+      <td><span class="status" style="${q.priority === 'High' ? 'background:#fee2e2;color:#b91c1c' : ''}">${q.priority}</span></td>
+      <td><span class="status ${q.status === 'Resolved' ? 'present' : 'open-status'}">${q.status}</span></td>
+      <td><button class="action" onclick="switchTab('emp-tickets')">Open</button></td>
+    </tr>
+  `).join("") : `<tr><td colspan="6" style="text-align:center;padding:14px;color:var(--muted)">No recent tickets.</td></tr>`;
+}
+
+function openRaiseWorkloadRequestModal() {
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>⚠️ Report Workload Capacity</h3>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <label>Current Load Level</label>
+    <select id="wlLevel"><option>High Load (90%+)</option><option>Overloaded (100%+)</option></select>
+    <label>Requested Action</label>
+    <select id="wlAction"><option>Reallocate 1-2 Tasks</option><option>Extend Deadline</option><option>Assign Support Staff</option></select>
+    <label>Explanation / Blockers *</label>
+    <textarea id="wlReason" rows="3" placeholder="Explain your current workload blockers..."></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button>
+      <button class="btn btn-purple" style="background:#d97706" onclick="submitWorkloadRequest()">Send Alert to Admin</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
+
+function submitWorkloadRequest() {
+  const reason = (document.getElementById("wlReason")?.value || "").trim();
+  if (!reason) return showToast("Please explain your blockers!");
+  const org = organizations[currentOrgId];
+  const emp = org.employees.find(e => e.id === currentEmployeeId);
+  org.workloadRequests.unshift({
+    id: `WL-${Math.floor(100 + Math.random() * 900)}`,
+    empName: emp ? emp.name : "Staff",
+    load: document.getElementById("wlLevel")?.value || "High Load",
+    reason,
+    action: document.getElementById("wlAction")?.value || "Reallocate Tasks",
+    date: new Date().toLocaleDateString()
+  });
+  closeUniversalModal();
+  const ind = document.getElementById("empLoadIndicator");
+  if (ind) { ind.textContent = "High Load Reported"; ind.style.color = "#d97706"; }
+  showToast("Workload alert sent to Sector Admin!");
+}
+
+// ==============================================================
+// SUPER ADMIN VIEWS
+// ==============================================================
 function renderSuperFleet() {
   const container = document.getElementById("superFleetSectorCards");
   if (!container) return;
@@ -1616,7 +2242,7 @@ function renderSuperQueriesView() {
       <td><b>${escapeHtml(q.sector)}</b><br><small style="color:var(--muted)">${q.orgId}</small></td>
       <td>${escapeHtml(q.submitter)}</td>
       <td><span class="pill-purple" style="font-size:9.5px">${escapeHtml(q.target)}</span></td>
-      <td style="max-width:260px"><b>${escapeHtml(q.subject)}</b><div style="font-size:11px;color:var(--muted);margin-top:2px">${escapeHtml(q.details)}</div></td>
+      <td style="max-width:260px;white-space:normal"><b>${escapeHtml(q.subject)}</b><div style="font-size:11px;color:var(--muted);margin-top:2px">${escapeHtml(q.details)}</div></td>
       <td><span class="status" style="${q.priority === 'High' ? 'background:#fee2e2;color:#b91c1c' : ''}">${q.priority}</span></td>
       <td><span class="status ${q.status === 'Resolved' ? 'present' : 'open-status'}">${q.status}</span></td>
       <td><button class="action action-purple" onclick="showToast('Reviewing ticket ${q.id}')">Rectify & Review</button></td>
@@ -1648,11 +2274,45 @@ function renderSuperRetentionsView() {
   `).join("") : `<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">No deletion requests logged in retention audit.</td></tr>`;
 }
 
-function openProvisionSectorModal() { document.getElementById("universalModalContent").innerHTML = `<h3>Add New Sector</h3><label>Sector Name *</label><input id="provSectorName"><label>Org ID *</label><input id="provSectorOrgId"><label>Facility Name *</label><input id="provSectorOrgName"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-purple" onclick="saveProvisionedSector()">Create 🚀</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
-function saveProvisionedSector() { const name = document.getElementById("provSectorName").value.trim(), id = document.getElementById("provSectorOrgId").value.trim().toUpperCase(); if (!name || !id) return showToast("Fill fields!"); sectorMeta[name] = { icon: "🏢", defaultDepts: ["Operations"] }; organizations[id] = { orgId: id, sector: name, name: document.getElementById("provSectorOrgName").value || name, adminUser: "admin", adminPass: "admin123", icon: "🏢", totalStaff: 20, present: 18, working: 16, late: 2, absent: 2, departments: ["Operations"], employees: [{ id: `${id}-01`, name: "Lead Officer", dept: "Operations", role: "Lead", shift: "09:00 - 17:00", login: "08:55", logout: "—", status: "Present", basePay: 75000, attendedDays: 24, totalDays: 26, otPay: 0, deductions: 6000, password: "password123" }], tasks: [], shifts: [{ name: "General", hours: "09:00 - 17:00", required: 20, allocated: 20, status: "Optimal" }], leaveRequests: [], resignations: [], workloadRequests: [], chats: {} }; closeUniversalModal(); renderLandingSectors(); populateSectorDropdown(); renderSuperFleet(); renderSuperSectorsView(); showToast(`Sector "${name}" created!`); }
+function openProvisionSectorModal() {
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>Add New Sector</h3>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <label>Sector Name *</label><input id="provSectorName" placeholder="e.g. Logistics">
+    <label>Org ID *</label><input id="provSectorOrgId" placeholder="e.g. LOG-001">
+    <label>Facility Name *</label><input id="provSectorOrgName" placeholder="e.g. Swift Freight Hub">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button>
+      <button class="btn btn-purple" onclick="saveProvisionedSector()">Create 🚀</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
 
-function renderAttendanceLogs() { const t = document.getElementById("attendanceLogsRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId]?.employees || []).map(e => `<tr><td><b>${e.name} (${e.id})</b></td><td>Main Perimeter</td><td>${e.login}</td><td>${e.logout}</td><td>${e.attendedDays} / ${e.totalDays}</td><td><span class="status ${e.status.toLowerCase()}">${e.status}</span></td></tr>`).join(""); }
-function renderReportsView() { const t = document.getElementById("reportsDepartmentTableRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId]?.departments || []).map(d => `<tr><td><b>${d}</b></td><td>18</td><td><b style="color:var(--green)">95.4%</b></td><td><span class="status present">Certified</span></td></tr>`).join(""); }
+function saveProvisionedSector() {
+  const name = document.getElementById("provSectorName").value.trim();
+  const id = document.getElementById("provSectorOrgId").value.trim().toUpperCase();
+  if (!name || !id) return showToast("Fill fields!");
+  sectorMeta[name] = { icon: "🏢", defaultDepts: ["Operations"] };
+  organizations[id] = {
+    orgId: id, sector: name, name: document.getElementById("provSectorOrgName").value || name,
+    adminUser: "admin", adminPass: "admin123", icon: "🏢", totalStaff: 20, present: 18,
+    working: 16, late: 2, absent: 2, departments: ["Operations"],
+    employees: [{ id: `${id}-01`, name: "Lead Officer", dept: "Operations", role: "Lead", shift: "09:00 - 17:00", login: "08:55", logout: "—", status: "Present", basePay: 75000, attendedDays: 24, totalDays: 26, otPay: 0, deductions: 6000, password: "password123" }],
+    tasks: [], shifts: [{ name: "General", hours: "09:00 - 17:00", required: 20, allocated: 20, status: "Optimal" }],
+    leaveRequests: [], resignations: [], workloadRequests: [], chats: {}
+  };
+  closeUniversalModal(); renderLandingSectors(); populateSectorDropdown(); renderSuperFleet(); renderSuperSectorsView();
+  showToast(`Sector "${name}" created!`);
+}
+
+// ==============================================================
+// STANDARD ADMIN TABLES & CHARTS
+// ==============================================================
+function renderAttendanceLogs() { const t = document.getElementById("attendanceLogsRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId]?.employees || []).map(e => `<tr><td><b>${escapeHtml(e.name)} (${e.id})</b></td><td>Main Perimeter</td><td>${e.login}</td><td>${e.logout}</td><td>${e.attendedDays} / ${e.totalDays}</td><td><span class="status ${(e.status || 'present').toLowerCase()}">${e.status}</span></td></tr>`).join(""); }
+function renderReportsView() { const t = document.getElementById("reportsDepartmentTableRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId]?.departments || []).map(d => `<tr><td><b>${escapeHtml(d)}</b></td><td>18</td><td><b style="color:var(--green)">95.4%</b></td><td><span class="status present">Certified</span></td></tr>`).join(""); }
 
 function renderDashEmployees() {
   const tbody = document.getElementById("dashEmployeeRows");
@@ -1709,7 +2369,7 @@ function renderShiftsRoster() {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px">No shifts configured.</td></tr>`;
     return;
   }
-  tbody.innerHTML = shifts.map((s, idx) => `
+  tbody.innerHTML = shifts.map(s => `
     <tr>
       <td><b>${escapeHtml(s.name)}</b></td>
       <td>${escapeHtml(s.hours)}</td>
@@ -1777,16 +2437,39 @@ function renderChart() {
   });
 }
 
-function renderAdminResignationsQueue() { const t = document.getElementById("adminResignationTableRows"); if (!t) return; const list = organizations[currentOrgId]?.resignations || []; t.innerHTML = list.length ? list.map(r => `<tr><td><b>${r.id}</b></td><td>${escapeHtml(r.empName)}</td><td>${r.submittedDate}</td><td>${r.noticeDays}d</td><td>${r.proposedLwd}</td><td>${escapeHtml(r.reason)}</td><td><span class="status late">${r.status}</span></td><td><button class="action action-primary" onclick="openReviewResignationModal('${r.id}')">Review</button></td></tr>`).join("") : `<tr><td colspan="8" style="text-align:center;padding:16px">No resignations</td></tr>`; }
-function openReviewResignationModal(id) { const r = organizations[currentOrgId].resignations.find(x => x.id === id); if (!r) return; document.getElementById("universalModalContent").innerHTML = `<h3>Review Resignation: ${r.empName}</h3><p>${escapeHtml(r.letter)}</p><textarea id="resignAdminRemarksInput" rows="3" placeholder="Remarks..."></textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-purple" style="background:#dc2626" onclick="r.status='Accepted';closeUniversalModal();renderAdminResignationsQueue();showToast('Accepted')">Accept</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
+function renderAdminResignationsQueue() {
+  const t = document.getElementById("adminResignationTableRows");
+  if (!t) return;
+  const list = organizations[currentOrgId]?.resignations || [];
+  t.innerHTML = list.length ? list.map(r => `<tr><td><b>${r.id}</b></td><td>${escapeHtml(r.empName)}</td><td>${r.submittedDate}</td><td>${r.noticeDays}d</td><td>${r.proposedLwd}</td><td>${escapeHtml(r.reason)}</td><td><span class="status late">${r.status}</span></td><td><button class="action action-primary" onclick="openReviewResignationModal('${r.id}')">Review</button></td></tr>`).join("") : `<tr><td colspan="8" style="text-align:center;padding:16px">No resignations</td></tr>`;
+}
+
+function openReviewResignationModal(id) {
+  const r = organizations[currentOrgId].resignations.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById("universalModalContent").innerHTML = `<h3>Review Resignation: ${escapeHtml(r.empName)}</h3><p style="font-size:12.5px;color:var(--muted)">${escapeHtml(r.letter)}</p><textarea id="resignAdminRemarksInput" rows="3" placeholder="Remarks..."></textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-purple" style="background:#dc2626" onclick="organizations[currentOrgId].resignations.find(x=>x.id==='${r.id}').status='Accepted';closeUniversalModal();renderAdminResignationsQueue();showToast('Resignation Accepted')">Accept</button></div>`;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
 
 function renderAdminChatView() {
-  const org = organizations[currentOrgId], listEl = document.getElementById("adminChatEmployeeList"), box = document.getElementById("adminToEmpChatMessages"); if (!listEl || !box) return;
-  listEl.innerHTML = org.employees.map(e => `<div onclick="adminActiveChatEmpId='${e.id}';renderAdminChatView()" style="padding:10px;border-radius:8px;cursor:pointer;background:${adminActiveChatEmpId === e.id ? '#eef4ff' : '#fff'};border:1px solid #e2e8f0"><b>${e.name}</b></div>`).join("");
+  const org = organizations[currentOrgId], listEl = document.getElementById("adminChatEmployeeList"), box = document.getElementById("adminToEmpChatMessages");
+  if (!listEl || !box) return;
+  listEl.innerHTML = org.employees.map(e => `<div onclick="adminActiveChatEmpId='${e.id}';renderAdminChatView()" style="padding:10px;border-radius:8px;cursor:pointer;background:${adminActiveChatEmpId === e.id ? '#eef4ff' : '#fff'};border:1px solid #e2e8f0"><b>${escapeHtml(e.name)}</b></div>`).join("");
+  const activeEmp = org.employees.find(e => e.id === adminActiveChatEmpId);
+  if (document.getElementById("adminActiveChatEmpName")) document.getElementById("adminActiveChatEmpName").textContent = activeEmp ? activeEmp.name : "Select an employee";
   const msgs = (org.chats && org.chats[adminActiveChatEmpId]) || [];
   box.innerHTML = msgs.map(m => `<div style="align-self:${m.sender === 'admin' ? 'flex-end' : 'flex-start'};background:${m.sender === 'admin' ? '#2563eb' : '#f1f5f9'};color:${m.sender === 'admin' ? '#fff' : '#0f172a'};padding:8px 12px;border-radius:10px;font-size:12px">${escapeHtml(m.text)}</div>`).join("");
 }
-function sendAdminToEmpMessage() { const inp = document.getElementById("adminToEmpChatInput"); if (!inp.value.trim()) return; const org = organizations[currentOrgId]; if (!org.chats[adminActiveChatEmpId]) org.chats[adminActiveChatEmpId] = []; org.chats[adminActiveChatEmpId].push({ sender: "admin", text: inp.value.trim(), time: "Now" }); inp.value = ""; renderAdminChatView(); }
+
+function sendAdminToEmpMessage() {
+  const inp = document.getElementById("adminToEmpChatInput");
+  if (!inp.value.trim()) return;
+  const org = organizations[currentOrgId];
+  if (!org.chats[adminActiveChatEmpId]) org.chats[adminActiveChatEmpId] = [];
+  org.chats[adminActiveChatEmpId].push({ sender: "admin", text: inp.value.trim(), time: "Now" });
+  inp.value = "";
+  renderAdminChatView();
+}
 
 function renderEmployeeAllViews() {
   const org = organizations[currentOrgId]; if (!org) return;
@@ -1803,29 +2486,138 @@ function renderEmployeeAllViews() {
   if (document.getElementById("empDetailRole")) document.getElementById("empDetailRole").textContent = emp.role;
   if (document.getElementById("essAttendedDaysVal")) document.getElementById("essAttendedDaysVal").textContent = `${emp.attendedDays} Days`;
   if (document.getElementById("essNetPayValue")) document.getElementById("essNetPayValue").textContent = `₹ ${calc.netSalary.toLocaleString('en-IN')}`;
-  renderEmployeeTasksView(); renderEmployeeShiftRoster(); renderEmployeeLeaveHistory(); renderEmployeePayslipsView(); renderEmployeeTicketsView(); renderEmployeeRecentTicketsWidget(); renderEmployeeResignationStatus(); renderEmpAdminChatView();
+  renderEmployeeTasksView();
+  renderEmployeeShiftRoster();
+  renderEmployeeLeaveHistory();
+  renderEmployeePayslipsView();
+  renderEmployeeTicketsView();
+  renderEmployeeRecentTicketsWidget();
+  renderEmployeeResignationStatus();
+  renderEmpDocumentsView();
+  renderEmpAdminChatView();
 }
 
-function renderEmployeeTasksView() { const t = document.getElementById("empTasksTableRows"); if (!t) return; const emp = organizations[currentOrgId].employees.find(e => e.id === currentEmployeeId); const list = (organizations[currentOrgId].tasks || []).filter(k => k.assignee.includes(emp.name)); t.innerHTML = list.length ? list.map(k => `<tr><td>${k.id}</td><td><b>${k.title}</b></td><td>${k.zone}</td><td>${k.priority}</td><td>${k.progress}%</td><td><span class="status in-progress">${k.status}</span></td></tr>`).join("") : `<tr><td colspan="6" style="text-align:center;padding:14px">No active tasks.</td></tr>`; }
-function renderEmployeeShiftRoster() { const t = document.getElementById("empShiftRosterTableRows"); if (!t) return; const emp = organizations[currentOrgId].employees.find(e => e.id === currentEmployeeId); t.innerHTML = `<tr><td>Monday</td><td><b>${emp.shift}</b></td><td>8.5h</td><td>${emp.dept}</td><td><span class="status present">Active</span></td></tr>`; }
-function renderEmployeeLeaveHistory() { const t = document.getElementById("empLeaveHistoryRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId].leaveRequests || []).map(l => `<tr><td><b>${l.type}</b></td><td>${l.start} - ${l.end}</td><td>${l.days}d</td><td><span class="status present">${l.status}</span></td></tr>`).join(""); }
-function calculateLeaveDays() { const s = document.getElementById("leaveFormStart")?.value, e = document.getElementById("leaveFormEnd")?.value, d = document.getElementById("leaveDaysCalculated"); if (s && e && d) d.textContent = `${Math.max(1, Math.ceil(Math.abs(new Date(e) - new Date(s)) / 86400000) + 1)} Days`; }
-function submitEmployeeLeaveApplication() { const org = organizations[currentOrgId]; const emp = org.employees.find(e => e.id === currentEmployeeId); org.leaveRequests.unshift({ id: `LR-${Date.now()}`, empId: emp.id, empName: emp.name, type: document.getElementById("leaveFormType").value, start: document.getElementById("leaveFormStart").value, end: document.getElementById("leaveFormEnd").value, days: 2, reason: document.getElementById("leaveFormReason").value, status: "Approved" }); renderEmployeeLeaveHistory(); showToast("Leave submitted!"); }
-function renderEmployeePayslipsView() { const t = document.getElementById("empPayslipSummaryRows"); if (!t) return; const emp = organizations[currentOrgId].employees.find(e => e.id === currentEmployeeId); const c = calculateAttendanceSalary(emp); t.innerHTML = `<tr><td><b>October 2026</b></td><td>${emp.attendedDays} / ${emp.totalDays}</td><td>₹ ${emp.basePay.toLocaleString('en-IN')}</td><td><b style="color:var(--green)">₹ ${c.netSalary.toLocaleString('en-IN')}</b></td><td><span class="status present">Paid</span></td><td><button class="action action-primary" onclick="viewDetailedPayslip('${emp.id}')">Print</button></td></tr>`; }
-function renderEmployeeResignationStatus() { const my = (organizations[currentOrgId].resignations || []).find(r => r.empId === currentEmployeeId); const card = document.getElementById("empResignStatusCard"); if (my && card) card.innerHTML = `<div style="padding:14px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1"><b>Ref: ${my.id}</b> — <span class="status late">${my.status}</span><p style="margin:6px 0 0;font-size:12px">LWD: ${my.officialLwd}</p></div>`; }
-function submitEmployeeResignationNotice() { const org = organizations[currentOrgId]; const emp = org.employees.find(e => e.id === currentEmployeeId); org.resignations.unshift({ id: `RSG-${Math.floor(100 + Math.random() * 900)}`, empId: emp.id, empName: emp.name, dept: emp.dept, submittedDate: new Date().toISOString().split('T')[0], noticeDays: 30, proposedLwd: document.getElementById("empResignProposedLwd").value, officialLwd: document.getElementById("empResignProposedLwd").value, reason: document.getElementById("empResignReasonSelect").value, letter: document.getElementById("empResignLetterText").value, status: "Pending Review", adminRemarks: "" }); renderEmployeeResignationStatus(); showToast("Resignation submitted!"); }
-function toggleEmployeePunch() { const emp = organizations[currentOrgId].employees.find(e => e.id === currentEmployeeId); emp.status = emp.status === "Present" ? "Logged Out" : "Present"; showToast(`Status updated: ${emp.status}`); renderEmployeeAllViews(); }
-function renderEmpAdminChatView() { const box = document.getElementById("empToAdminChatThread"); if (!box) return; const msgs = (organizations[currentOrgId].chats && organizations[currentOrgId].chats[currentEmployeeId]) || []; box.innerHTML = msgs.map(m => `<div style="align-self:${m.sender === 'emp' ? 'flex-end' : 'flex-start'};background:${m.sender === 'emp' ? '#2563eb' : '#fff'};color:${m.sender === 'emp' ? '#fff' : '#0f172a'};padding:8px 12px;border-radius:10px;font-size:12px;border:1px solid #e2e8f0">${escapeHtml(m.text)}</div>`).join(""); }
-function sendEmpDirectMessage() { const inp = document.getElementById("empChatInput"); if (!inp.value.trim()) return; const org = organizations[currentOrgId]; if (!org.chats[currentEmployeeId]) org.chats[currentEmployeeId] = []; org.chats[currentEmployeeId].push({ sender: "emp", text: inp.value.trim(), time: "Now" }); inp.value = ""; renderEmpAdminChatView(); }
+function renderEmployeeTasksView() {
+  const t = document.getElementById("empTasksTableRows");
+  if (!t) return;
+  const emp = organizations[currentOrgId].employees.find(e => e.id === currentEmployeeId);
+  const list = (organizations[currentOrgId].tasks || []).filter(k => k.assignee.includes(emp.name));
+  t.innerHTML = list.length ? list.map(k => `<tr><td>${k.id}</td><td><b>${escapeHtml(k.title)}</b></td><td>${escapeHtml(k.zone)}</td><td>${k.priority}</td><td>${k.progress}%</td><td><span class="status in-progress">${k.status}</span></td></tr>`).join("") : `<tr><td colspan="6" style="text-align:center;padding:14px">No active tasks.</td></tr>`;
+}
 
-function startLiveClock() { setInterval(() => { const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); if (document.getElementById("liveClockWidget")) document.getElementById("liveClockWidget").textContent = t; if (document.getElementById("largeClockDisplay")) document.getElementById("largeClockDisplay").textContent = t; }, 1000); }
-function toggleChatbot(force) { if (currentUserRole === "superadmin") return; const w = document.getElementById("chatbotWindow"); if (!w) return; w.classList.toggle("hidden", typeof force === "boolean" ? !force : !w.classList.contains("hidden")); }
-function initSectorBotSession() { botChatHistory = [{ sender: "bot", text: "Hello! I am your **SSKATT AI Assistant**. Ask about leaves, shifts, or salary.", chips: ["Check leave balance", "My shift schedule", "Calculated salary info"] }]; renderBotMessages(); }
+function renderEmployeeShiftRoster() {
+  const t = document.getElementById("empShiftRosterTableRows");
+  if (!t) return;
+  const emp = organizations[currentOrgId].employees.find(e => e.id === currentEmployeeId);
+  t.innerHTML = `<tr><td>Monday</td><td><b>${escapeHtml(emp.shift)}</b></td><td>8.5h</td><td>${escapeHtml(emp.dept)}</td><td><span class="status present">Active</span></td></tr>`;
+}
+
+function renderEmployeeLeaveHistory() {
+  const t = document.getElementById("empLeaveHistoryRows");
+  if (!t) return;
+  t.innerHTML = (organizations[currentOrgId].leaveRequests || []).map(l => `<tr><td><b>${escapeHtml(l.type)}</b></td><td>${l.start} - ${l.end}</td><td>${l.days}d</td><td><span class="status present">${l.status}</span></td></tr>`).join("");
+}
+
+function calculateLeaveDays() {
+  const s = document.getElementById("leaveFormStart")?.value, e = document.getElementById("leaveFormEnd")?.value, d = document.getElementById("leaveDaysCalculated");
+  if (s && e && d) d.textContent = `${Math.max(1, Math.ceil(Math.abs(new Date(e) - new Date(s)) / 86400000) + 1)} Days`;
+}
+
+function submitEmployeeLeaveApplication() {
+  const org = organizations[currentOrgId];
+  const emp = org.employees.find(e => e.id === currentEmployeeId);
+  org.leaveRequests.unshift({
+    id: `LR-${Date.now()}`, empId: emp.id, empName: emp.name,
+    type: document.getElementById("leaveFormType").value,
+    start: document.getElementById("leaveFormStart").value,
+    end: document.getElementById("leaveFormEnd").value,
+    days: 2, reason: document.getElementById("leaveFormReason").value, status: "Approved"
+  });
+  renderEmployeeLeaveHistory();
+  showToast("Leave submitted!");
+}
+
+function renderEmployeeResignationStatus() {
+  const my = (organizations[currentOrgId].resignations || []).find(r => r.empId === currentEmployeeId);
+  const card = document.getElementById("empResignStatusCard");
+  if (my && card) card.innerHTML = `<div style="padding:14px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1"><b>Ref: ${my.id}</b> — <span class="status late">${my.status}</span><p style="margin:6px 0 0;font-size:12px">LWD: ${my.officialLwd}</p></div>`;
+}
+
+function submitEmployeeResignationNotice() {
+  const org = organizations[currentOrgId];
+  const emp = org.employees.find(e => e.id === currentEmployeeId);
+  org.resignations.unshift({
+    id: `RSG-${Math.floor(100 + Math.random() * 900)}`, empId: emp.id, empName: emp.name, dept: emp.dept,
+    submittedDate: new Date().toISOString().split('T')[0], noticeDays: 30,
+    proposedLwd: document.getElementById("empResignProposedLwd").value,
+    officialLwd: document.getElementById("empResignProposedLwd").value,
+    reason: document.getElementById("empResignReasonSelect").value,
+    letter: document.getElementById("empResignLetterText").value,
+    status: "Pending Review", adminRemarks: ""
+  });
+  renderEmployeeResignationStatus();
+  showToast("Resignation submitted!");
+}
+
+function toggleEmployeePunch() {
+  const emp = organizations[currentOrgId].employees.find(e => e.id === currentEmployeeId);
+  emp.status = emp.status === "Present" ? "Logged Out" : "Present";
+  showToast(`Status updated: ${emp.status}`);
+  renderEmployeeAllViews();
+}
+
+function renderEmpAdminChatView() {
+  const box = document.getElementById("empToAdminChatThread");
+  if (!box) return;
+  const msgs = (organizations[currentOrgId].chats && organizations[currentOrgId].chats[currentEmployeeId]) || [];
+  box.innerHTML = msgs.map(m => `<div style="align-self:${m.sender === 'emp' ? 'flex-end' : 'flex-start'};background:${m.sender === 'emp' ? '#2563eb' : '#fff'};color:${m.sender === 'emp' ? '#fff' : '#0f172a'};padding:8px 12px;border-radius:10px;font-size:12px;border:1px solid #e2e8f0">${escapeHtml(m.text)}</div>`).join("");
+}
+
+function sendEmpDirectMessage() {
+  const inp = document.getElementById("empChatInput");
+  if (!inp.value.trim()) return;
+  const org = organizations[currentOrgId];
+  if (!org.chats[currentEmployeeId]) org.chats[currentEmployeeId] = [];
+  org.chats[currentEmployeeId].push({ sender: "emp", text: inp.value.trim(), time: "Now" });
+  inp.value = "";
+  renderEmpAdminChatView();
+}
+
+function startLiveClock() {
+  setInterval(() => {
+    const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (document.getElementById("liveClockWidget")) document.getElementById("liveClockWidget").textContent = t;
+    if (document.getElementById("largeClockDisplay")) document.getElementById("largeClockDisplay").textContent = t;
+  }, 1000);
+}
+
+function toggleChatbot(force) {
+  if (currentUserRole === "superadmin") return;
+  const w = document.getElementById("chatbotWindow");
+  if (!w) return;
+  w.classList.toggle("hidden", typeof force === "boolean" ? !force : !w.classList.contains("hidden"));
+}
+
+function initSectorBotSession() {
+  botChatHistory = [{ sender: "bot", text: "Hello! I am your **SSKATT AI Assistant**. Ask about leaves, shifts, or salary.", chips: ["Check leave balance", "My shift schedule", "Calculated salary info"] }];
+  renderBotMessages();
+}
 function resetSectorBotConversation() { initSectorBotSession(); }
 function handleChatbotInputKey(e) { if (e.key === "Enter") { e.preventDefault(); sendBotMessage(); } }
 function sendBotChipPrompt(t) { document.getElementById("chatbotInput").value = t; sendBotMessage(); }
-function sendBotMessage() { const inp = document.getElementById("chatbotInput"), txt = inp.value.trim(); if (!txt) return; inp.value = ""; botChatHistory.push({ sender: "user", text: txt }); botChatHistory.push({ sender: "bot", text: `Received: "${txt}". You can also raise a ticket directly to your Sector Admin or Super Admin.` }); renderBotMessages(); }
-function renderBotMessages() { const c = document.getElementById("chatbotMessages"); if (!c) return; c.innerHTML = botChatHistory.map(m => `<div style="align-self:${m.sender === 'user' ? 'flex-end' : 'flex-start'};background:${m.sender === 'user' ? '#2563eb' : '#fff'};color:${m.sender === 'user' ? '#fff' : '#0f172a'};padding:8px 12px;border-radius:12px;font-size:12px;border:1px solid #e2e8f0;max-width:85%">${formatBotMarkdown(m.text)}${m.chips ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${m.chips.map(ch => `<button onclick="sendBotChipPrompt('${ch}')" style="font-size:10px;padding:3px 7px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;cursor:pointer">${ch}</button>`).join("")}</div>` : ''}</div>`).join(""); }
+function sendBotMessage() {
+  const inp = document.getElementById("chatbotInput"), txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = "";
+  botChatHistory.push({ sender: "user", text: txt });
+  botChatHistory.push({ sender: "bot", text: `Received: "${txt}". You can also raise a ticket directly to your Sector Admin or Super Admin.` });
+  renderBotMessages();
+}
+function renderBotMessages() {
+  const c = document.getElementById("chatbotMessages");
+  if (!c) return;
+  c.innerHTML = botChatHistory.map(m => `<div style="align-self:${m.sender === 'user' ? 'flex-end' : 'flex-start'};background:${m.sender === 'user' ? '#2563eb' : '#fff'};color:${m.sender === 'user' ? '#fff' : '#0f172a'};padding:8px 12px;border-radius:12px;font-size:12px;border:1px solid #e2e8f0;max-width:85%">${formatBotMarkdown(m.text)}${m.chips ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${m.chips.map(ch => `<button onclick="sendBotChipPrompt('${ch}')" style="font-size:10px;padding:3px 7px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;cursor:pointer">${ch}</button>`).join("")}</div>` : ''}</div>`).join("");
+}
 
 function closeUniversalModal() { document.getElementById("universalModal")?.classList.add("hidden"); }
 
@@ -2004,7 +2796,6 @@ function decideHrRequest(reqId, decision) {
   r.status = decision;
   r.adminRemarks = remarks;
 
-  // If Admin accepts an Add Employee request, automatically add the employee to the org
   if (decision === "Accepted" && r.actionType === "ADD_EMPLOYEE" && r.payload) {
     const org = organizations[r.orgId];
     if (org && !org.employees.some(e => e.id === r.payload.id)) {
@@ -2057,6 +2848,7 @@ function simulateBiometricPunch() {
   renderPayslips();
   showToast(`Biometric punch synced for ${emp.name}!`);
 }
+
 function handleLogoClick() { location.reload(); }
 function logout() {
   document.getElementById("dashboard")?.classList.add("hidden");
@@ -2068,8 +2860,803 @@ function logout() {
 }
 function showToast(msg) { const t = document.getElementById("toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000); }
 function escapeHtml(s) { return s ? String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") : ""; }
-function escapeJsString(s) { return s ? String(s).replace(/'/g, "\\'").replace(/"/g, '\\"') : ""; }
 function formatBotMarkdown(t) { return escapeHtml(t).replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
+
+// ==============================================================
+// REQUIRED DOCUMENTS WORKFLOW (HR/ADMIN <-> EMPLOYEE)
+// ==============================================================
+let documentRequests = [
+  {
+    id: "DOC-101",
+    orgId: "HOSP-001",
+    empId: "E-1024",
+    empName: "Dr. Ananya Rao",
+    docName: "Medical License Renewal",
+    notes: "Upload latest signed PDF/image of your state medical council registration.",
+    status: "Pending",
+    fileName: "",
+    uploadedAt: ""
+  }
+];
+
+function renderHrDocumentsView() {
+  const tbody = document.getElementById("hrDocumentsTableRows");
+  const badge = document.getElementById("hrDocsBadge");
+  const list = documentRequests.filter(d => d.orgId === currentOrgId);
+  const pendingCount = list.filter(d => d.status === "Pending").length;
+  if (badge) {
+    badge.style.display = pendingCount > 0 ? "inline-block" : "none";
+    badge.textContent = `${pendingCount} Pending`;
+  }
+  if (!tbody) return;
+  tbody.innerHTML = list.length ? list.map(d => `
+    <tr>
+      <td><b>${d.id}</b></td>
+      <td><b>${escapeHtml(d.empName)}</b><br><small style="color:var(--muted)">${d.empId}</small></td>
+      <td><b>${escapeHtml(d.docName)}</b></td>
+      <td style="max-width:220px;white-space:normal">${escapeHtml(d.notes || "—")}</td>
+      <td><span class="status ${d.status === "Verified" ? "present" : (d.status === "Uploaded" ? "in-progress" : "late")}">${d.status}</span></td>
+      <td>${d.fileName ? `📎 <b>${escapeHtml(d.fileName)}</b><br><small style="color:var(--muted)">${escapeHtml(d.uploadedAt)}</small>` : `<span style="color:var(--muted)">Not uploaded yet</span>`}</td>
+      <td>
+        ${d.status === "Uploaded"
+          ? `<div style="display:flex;gap:4px;flex-wrap:wrap">
+               <button class="action" onclick="viewUploadedDocument('${d.id}')">👁 View</button>
+               <button class="action action-primary" onclick="verifyDocument('${d.id}')">Verify ✓</button>
+             </div>`
+          : (d.fileName
+              ? `<button class="action" onclick="viewUploadedDocument('${d.id}')">👁 View</button>`
+              : `<button class="action" onclick="showToast('Status: ${d.status}')">View</button>`)}
+      </td>
+    </tr>
+  `).join("") : `<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--muted)">No document requests created yet.</td></tr>`;
+}
+
+function openRequestDocumentModal() {
+  const org = organizations[currentOrgId];
+  const emps = org?.employees || [];
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>📄 Request Document from Employee</h3>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <label>Select Employee *</label>
+    <select id="reqDocEmpId">${emps.map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${e.id})</option>`).join("")}</select>
+    <label>Document Name *</label>
+    <input id="reqDocName" placeholder="e.g. Aadhaar Card / PAN Card / Degree Certificate">
+    <label>Instructions / Notes</label>
+    <textarea id="reqDocNotes" rows="3" placeholder="Specify format or deadline if any..."></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="submitDocumentRequest()">Send Request</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
+
+function submitDocumentRequest() {
+  const empId = document.getElementById("reqDocEmpId")?.value;
+  const docName = (document.getElementById("reqDocName")?.value || "").trim();
+  const notes = (document.getElementById("reqDocNotes")?.value || "").trim();
+  if (!empId || !docName) return showToast("Employee and document name are required!");
+  const org = organizations[currentOrgId];
+  const emp = (org?.employees || []).find(e => e.id === empId);
+  documentRequests.unshift({
+    id: `DOC-${Math.floor(100 + Math.random() * 900)}`,
+    orgId: currentOrgId,
+    empId,
+    empName: emp ? emp.name : empId,
+    docName,
+    notes,
+    status: "Pending",
+    fileName: "",
+    uploadedAt: ""
+  });
+  closeUniversalModal();
+  renderHrDocumentsView();
+  showToast(`Document request sent to ${emp ? emp.name : empId}!`);
+}
+
+function verifyDocument(docId) {
+  const doc = documentRequests.find(d => d.id === docId);
+  if (!doc) return;
+  doc.status = "Verified";
+  renderHrDocumentsView();
+  showToast(`Document ${doc.id} marked as Verified!`);
+}
+
+function renderEmpDocumentsView() {
+  const tbody = document.getElementById("empDocumentsTableRows");
+  const badge = document.getElementById("empDocsPendingBadge");
+  const list = documentRequests.filter(d => d.orgId === currentOrgId && d.empId === currentEmployeeId);
+  const pendingCount = list.filter(d => d.status === "Pending").length;
+  if (badge) {
+    badge.style.display = pendingCount > 0 ? "inline-block" : "none";
+    badge.textContent = `${pendingCount}`;
+  }
+  if (!tbody) return;
+  tbody.innerHTML = list.length ? list.map(d => `
+    <tr>
+      <td><b>${d.id}</b></td>
+      <td><b>${escapeHtml(d.docName)}</b></td>
+      <td style="max-width:220px;white-space:normal">${escapeHtml(d.notes || "—")}</td>
+      <td><span class="status ${d.status === "Verified" ? "present" : (d.status === "Uploaded" ? "in-progress" : "late")}">${d.status}</span></td>
+      <td>${d.fileName ? `📎 ${escapeHtml(d.fileName)}` : "—"}</td>
+      <td>
+        ${d.status === "Verified"
+          ? `<span class="status present">Verified</span>`
+          : `<label class="action action-primary" style="display:inline-block;cursor:pointer;margin:0">
+               Upload File
+               <input type="file" style="display:none" onchange="handleEmployeeDocUpload('${d.id}', this)">
+             </label>`}
+      </td>
+    </tr>
+  `).join("") : `<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--muted)">No documents requested by HR/Admin.</td></tr>`;
+}
+
+function handleEmployeeDocUpload(docId, inputEl) {
+  const file = inputEl?.files?.[0];
+  if (!file) return;
+  const doc = documentRequests.find(d => d.id === docId);
+  if (!doc) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    doc.fileName = file.name;
+    doc.fileType = file.type || "";
+    doc.fileDataUrl = e.target?.result || "";
+    doc.status = "Uploaded";
+    doc.uploadedAt = new Date().toLocaleString();
+    renderEmpDocumentsView();
+    if (currentUserRole === "hr" || currentUserRole === "admin") renderHrDocumentsView();
+    showToast(`Uploaded "${file.name}" for ${doc.docName}!`);
+  };
+  reader.readAsDataURL(file);
+}
+
+function viewUploadedDocument(docId) {
+  const doc = documentRequests.find(d => d.id === docId);
+  if (!doc) return;
+  if (!doc.fileDataUrl) {
+    return showToast("No file preview available for this document yet.");
+  }
+  const isImage = doc.fileType.startsWith("image/") || /\.(png|jpe?g|gif|webp)$/i.test(doc.fileName || "");
+  const isPdf = doc.fileType === "application/pdf" || /\.pdf$/i.test(doc.fileName || "");
+  const previewHtml = isImage
+    ? `<img src="${doc.fileDataUrl}" alt="${escapeHtml(doc.fileName)}" style="max-width:100%;max-height:420px;border-radius:10px;border:1px solid #cbd5e1;display:block;margin:auto">`
+    : (isPdf
+        ? `<iframe src="${doc.fileDataUrl}" style="width:100%;height:420px;border:1px solid #cbd5e1;border-radius:10px"></iframe>`
+        : `<div style="padding:20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;text-align:center">Preview not available for this file type. Click Download below to open it.</div>`);
+
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h3 style="margin:0">📄 ${escapeHtml(doc.docName)}</h3>
+        <div class="sub">${escapeHtml(doc.empName)} (${doc.empId}) • ${escapeHtml(doc.fileName)}</div>
+      </div>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <div style="margin-bottom:14px">${previewHtml}</div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+      <a class="btn" style="background:#f1f5f9;color:#1e293b;text-decoration:none" href="${doc.fileDataUrl}" download="${escapeHtml(doc.fileName)}">📥 Download</a>
+      ${(currentUserRole === "hr" || currentUserRole === "admin") && doc.status !== "Verified"
+        ? `<button class="btn btn-blue" onclick="verifyDocument('${doc.id}');closeUniversalModal()">Verify Document ✓</button>`
+        : ""}
+      <button class="btn" style="background:#0b1730;color:#fff" onclick="window.print()">🖨 Print</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
+
+// ==============================================================
+// SECTOR RECEPTION / OPERATIONS DESK & LIVE BILLING LEDGER
+// ==============================================================
+let sectorBills = [];
+
+function renderReceptionDeskView() {
+  const org = organizations[currentOrgId];
+  const container = document.getElementById("receptionDeskContent");
+  const titleEl = document.getElementById("receptionDeskTitle");
+  const subEl = document.getElementById("receptionDeskSubtitle");
+  if (!org || !container) return;
+
+  if (org.sector === "Hospital") {
+    if (titleEl) titleEl.textContent = "🏥 Hospital Reception — OP Registration & Billing";
+    if (subEl) subEl.textContent = "Register new patients, check doctors, book OP appointments, add lab tests & fees, collect Cash/UPI/Card, and print receipts.";
+    const doctors = (org.employees || []).filter(e => /dr\.|doctor|specialist|radiologist|lead/i.test(e.name + " " + e.role));
+    const docOptions = (doctors.length ? doctors : org.employees).map(d =>
+      `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)} — ${escapeHtml(d.role)} (${d.status === "Present" ? "Available" : d.status})</option>`
+    ).join("");
+
+    container.innerHTML = `
+      <div class="grid2" style="grid-template-columns:1.2fr 1fr;gap:16px">
+        <div class="panel">
+          <h3>🩺 New Patient OP Registration & Billing</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div><label>Patient Name *</label><input id="opPatientName" placeholder="e.g. Suresh Babu"></div>
+            <div><label>Age / Gender</label><input id="opPatientAge" placeholder="e.g. 34 / Male"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div><label>Phone Number *</label><input id="opPatientPhone" placeholder="e.g. 9876543210"></div>
+            <div><label>Assign Doctor *</label><select id="opDoctor">${docOptions}</select></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div><label>Appointment Date & Time</label><input id="opApptTime" type="datetime-local"></div>
+            <div><label>Consultation Fee (₹) *</label><input id="opConsultFee" type="number" value="500" oninput="recalcHospitalOpTotal()"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px">
+            <div><label>Lab Tests / Procedures</label><input id="opTests" placeholder="e.g. CBC, X-Ray, ECG" oninput="recalcHospitalOpTotal()"></div>
+            <div><label>Tests Cost (₹)</label><input id="opTestsFee" type="number" value="0" oninput="recalcHospitalOpTotal()"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div><label>Total Payable (₹)</label><input id="opTotalFee" type="number" value="500" readonly style="font-weight:800;color:var(--green);background:#f0fdf4"></div>
+            <div><label>Payment Mode *</label>
+              <select id="opPayMode">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-blue" style="margin-top:16px;width:100%;padding:12px" onclick="submitHospitalOpBill()">💾 Save OP Bill & Print Receipt</button>
+        </div>
+
+        <div class="panel">
+          <h3>👨‍⚕️ Available Doctors Status</h3>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>DOCTOR</th><th>DEPT</th><th>SHIFT</th><th>STATUS</th></tr></thead>
+              <tbody>
+                ${(doctors.length ? doctors : org.employees).map(d => `
+                  <tr>
+                    <td><b>${escapeHtml(d.name)}</b><br><small style="color:var(--muted)">${escapeHtml(d.role)}</small></td>
+                    <td>${escapeHtml(d.dept)}</td>
+                    <td>${escapeHtml(d.shift)}</td>
+                    <td><span class="status ${d.status === "Present" ? "present" : "late"}">${d.status === "Present" ? "Available" : d.status}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    const isLogistics = /logistic/i.test(org.sector);
+    if (titleEl) titleEl.textContent = `${org.icon || "📦"} ${org.sector} Operations & Transfer Billing`;
+    if (subEl) subEl.textContent = `Manage ${isLogistics ? "item transfers, distances, and freight charges" : "sector items, products, transfers, and service costs"} with instant Cash/UPI/Card receipts.`;
+
+    container.innerHTML = `
+      <div class="panel" style="max-width:780px">
+        <h3>${org.icon || "📦"} New ${escapeHtml(org.sector)} Transfer / Order Bill</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label>Client / Party Name *</label><input id="opsPartyName" placeholder="e.g. Sri Sai Distributors"></div>
+          <div><label>Product / Item to Transfer *</label><input id="opsItemName" placeholder="e.g. Steel Coils / Industrial Parts"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 0.7fr;gap:10px">
+          <div><label>From Location *</label><input id="opsFrom" placeholder="e.g. Karimnagar"></div>
+          <div><label>To Location *</label><input id="opsTo" placeholder="e.g. Hyderabad"></div>
+          <div><label>Distance (km)</label><input id="opsDistance" type="number" value="165"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div><label>Item Cost (₹) *</label><input id="opsItemCost" type="number" value="12000" oninput="recalcSectorOpsTotal()"></div>
+          <div><label>Transfer / Service Fee (₹)</label><input id="opsServiceFee" type="number" value="1500" oninput="recalcSectorOpsTotal()"></div>
+          <div><label>Total Payable (₹)</label><input id="opsTotalFee" type="number" value="13500" readonly style="font-weight:800;color:var(--green);background:#f0fdf4"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label>Payment Mode *</label>
+            <select id="opsPayMode">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+          <div><label>Amount Paid (₹) *</label><input id="opsAmountPaid" type="number" value="13500"></div>
+        </div>
+        <button class="btn btn-blue" style="margin-top:16px;width:100%;padding:12px" onclick="submitSectorOpsBill()">💾 Save Bill & Print Receipt</button>
+      </div>
+    `;
+  }
+}
+
+function recalcHospitalOpTotal() {
+  const c = Number(document.getElementById("opConsultFee")?.value) || 0;
+  const t = Number(document.getElementById("opTestsFee")?.value) || 0;
+  const tot = document.getElementById("opTotalFee");
+  if (tot) tot.value = c + t;
+}
+
+function recalcSectorOpsTotal() {
+  const i = Number(document.getElementById("opsItemCost")?.value) || 0;
+  const s = Number(document.getElementById("opsServiceFee")?.value) || 0;
+  const tot = document.getElementById("opsTotalFee");
+  const paid = document.getElementById("opsAmountPaid");
+  if (tot) tot.value = i + s;
+  if (paid) paid.value = i + s;
+}
+
+function submitHospitalOpBill() {
+  const org = organizations[currentOrgId];
+  const name = (document.getElementById("opPatientName")?.value || "").trim();
+  const phone = (document.getElementById("opPatientPhone")?.value || "").trim();
+  const doctor = document.getElementById("opDoctor")?.value || "Doctor";
+  const tests = (document.getElementById("opTests")?.value || "None").trim();
+  const consultFee = Number(document.getElementById("opConsultFee")?.value) || 0;
+  const testsFee = Number(document.getElementById("opTestsFee")?.value) || 0;
+  const total = consultFee + testsFee;
+  const payMode = document.getElementById("opPayMode")?.value || "Cash";
+  if (!name || !phone) return showToast("Patient name and phone are required!");
+
+  const bill = {
+    id: `BILL-${Math.floor(1000 + Math.random() * 9000)}`,
+    orgId: org.orgId,
+    sector: org.sector,
+    date: new Date().toLocaleString(),
+    category: "Hospital OP & Tests",
+    party: `${name} (${phone})`,
+    details: `Dr: ${doctor} | Tests: ${tests} (Consult ₹${consultFee} + Tests ₹${testsFee})`,
+    amount: total,
+    paid: total,
+    payMode,
+    status: "Paid"
+  };
+  sectorBills.unshift(bill);
+  renderSectorBillsViews();
+  openPrintableReceipt(bill.id);
+  showToast(`OP Bill ${bill.id} saved & reflected in HR/Admin!`);
+}
+
+function submitSectorOpsBill() {
+  const org = organizations[currentOrgId];
+  const party = (document.getElementById("opsPartyName")?.value || "").trim();
+  const item = (document.getElementById("opsItemName")?.value || "").trim();
+  const from = (document.getElementById("opsFrom")?.value || "").trim();
+  const to = (document.getElementById("opsTo")?.value || "").trim();
+  const dist = Number(document.getElementById("opsDistance")?.value) || 0;
+  const itemCost = Number(document.getElementById("opsItemCost")?.value) || 0;
+  const serviceFee = Number(document.getElementById("opsServiceFee")?.value) || 0;
+  const total = itemCost + serviceFee;
+  const paid = Number(document.getElementById("opsAmountPaid")?.value) || total;
+  const payMode = document.getElementById("opsPayMode")?.value || "Cash";
+  if (!party || !item || !from || !to) return showToast("Fill party, item, from, and to locations!");
+
+  const bill = {
+    id: `BILL-${Math.floor(1000 + Math.random() * 9000)}`,
+    orgId: org.orgId,
+    sector: org.sector,
+    date: new Date().toLocaleString(),
+    category: `${org.sector} Transfer`,
+    party,
+    details: `${item} | ${from} → ${to} (${dist} km) | Item ₹${itemCost} + Fee ₹${serviceFee}`,
+    amount: total,
+    paid,
+    payMode,
+    status: paid >= total ? "Paid" : "Partial"
+  };
+  sectorBills.unshift(bill);
+  renderSectorBillsViews();
+  openPrintableReceipt(bill.id);
+  showToast(`Bill ${bill.id} saved & reflected in HR/Admin!`);
+}
+
+// ==============================================================
+// LIVE BED / RESOURCE AVAILABILITY & DOCTOR/STAFF STATUS
+// ==============================================================
+function ensureOrgResources(org) {
+  if (!org) return [];
+  if (Array.isArray(org.resources) && org.resources.length > 0) return org.resources;
+
+  const sector = (org.sector || "").toLowerCase();
+  if (sector === "hospital") {
+    org.resourceLabel = "Bed";
+    org.resourcePlural = "Beds & Wards";
+    org.resources = [
+      { id: "BED-101", name: "ICU Bed 1", group: "ICU", status: "Available", occupant: "" },
+      { id: "BED-102", name: "ICU Bed 2", group: "ICU", status: "Occupied", occupant: "Patient #402" },
+      { id: "BED-201", name: "General Ward A-1", group: "General Ward", status: "Available", occupant: "" },
+      { id: "BED-202", name: "General Ward A-2", group: "General Ward", status: "Occupied", occupant: "Patient #409" },
+      { id: "BED-301", name: "Private Room 301", group: "Private", status: "Available", occupant: "" },
+      { id: "BED-302", name: "ER Triage Bed 1", group: "Emergency", status: "Available", occupant: "" }
+    ];
+  } else if (sector.includes("logistic")) {
+    org.resourceLabel = "Bay / Vehicle";
+    org.resourcePlural = "Loading Bays & Fleet";
+    org.resources = [
+      { id: "BAY-01", name: "Loading Bay 1", group: "Dispatch", status: "Available", occupant: "" },
+      { id: "BAY-02", name: "Loading Bay 2", group: "Dispatch", status: "Occupied", occupant: "TRK-TS09" },
+      { id: "TRK-01", name: "Container Truck 01", group: "Fleet", status: "Available", occupant: "" },
+      { id: "TRK-02", name: "Container Truck 02", group: "Fleet", status: "Occupied", occupant: "KNR → HYD" }
+    ];
+  } else if (sector === "manufacturing") {
+    org.resourceLabel = "Machine / Line";
+    org.resourcePlural = "Production Lines & Bays";
+    org.resources = [
+      { id: "LINE-01", name: "CNC Line 01", group: "Production", status: "Available", occupant: "" },
+      { id: "LINE-02", name: "CNC Line 02", group: "Production", status: "Occupied", occupant: "Batch #88" },
+      { id: "BAY-Q1", name: "Quality Check Bay", group: "Quality", status: "Available", occupant: "" },
+      { id: "BAY-T1", name: "Tooling Station 1", group: "Tooling", status: "Available", occupant: "" }
+    ];
+  } else if (sector === "construction") {
+    org.resourceLabel = "Zone / Equipment";
+    org.resourcePlural = "Site Zones & Equipment";
+    org.resources = [
+      { id: "ZN-A", name: "Tower A Deck", group: "Civil", status: "Occupied", occupant: "Slab Pour" },
+      { id: "ZN-B", name: "Tower B Deck", group: "Civil", status: "Available", occupant: "" },
+      { id: "CRN-01", name: "Tower Crane 01", group: "Heavy Equip.", status: "Available", occupant: "" },
+      { id: "EQ-02", name: "Concrete Mixer 02", group: "Heavy Equip.", status: "Available", occupant: "" }
+    ];
+  } else {
+    org.resourceLabel = "Unit / Slot";
+    org.resourcePlural = `${org.sector} Rooms / Units`;
+    org.resources = [
+      { id: "UNIT-01", name: "Cabin / Unit 1", group: "Primary", status: "Available", occupant: "" },
+      { id: "UNIT-02", name: "Cabin / Unit 2", group: "Primary", status: "Occupied", occupant: "Active Slot" },
+      { id: "UNIT-03", name: "Bay / Desk 3", group: "Operations", status: "Available", occupant: "" },
+      { id: "UNIT-04", name: "Bay / Desk 4", group: "Operations", status: "Available", occupant: "" }
+    ];
+  }
+  return org.resources;
+}
+
+function toggleResourceStatus(resId) {
+  const org = organizations[currentOrgId];
+  const list = ensureOrgResources(org);
+  const item = list.find(r => r.id === resId);
+  if (!item) return;
+
+  if (item.status === "Available") {
+    openBookResourceModal(resId);
+  } else {
+    item.status = "Available";
+    item.occupant = "";
+    item.bookingDetails = null;
+    showToast(`${item.name} vacated & now Available!`);
+    renderReceptionBedsView();
+  }
+}
+
+function openBookResourceModal(resId) {
+  const org = organizations[currentOrgId];
+  const list = ensureOrgResources(org);
+  const item = list.find(r => r.id === resId);
+  if (!item) return;
+  const isHospital = org.sector === "Hospital";
+  const staffList = isHospital
+    ? ((org.employees || []).filter(e => /dr\.|doctor|specialist|radiologist|lead/i.test(e.name + " " + e.role)).length
+        ? (org.employees || []).filter(e => /dr\.|doctor|specialist|radiologist|lead/i.test(e.name + " " + e.role))
+        : (org.employees || []))
+    : (org.employees || []);
+  const staffOptions = staffList.map(s => {
+    const st = s.availability || (s.status === "Present" ? "Present" : s.status);
+    return `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} (${st === "Present" ? "Present / Available" : st})</option>`;
+  }).join("");
+
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>${isHospital ? '🛏 Book Bed' : '📌 Book / Assign'} — ${escapeHtml(item.name)}</h3>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
+      Group: <b>${escapeHtml(item.group)}</b> • ID: <code>${escapeHtml(item.id)}</code>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>${isHospital ? 'Patient Name *' : 'Client / Party Name *'}</label><input id="bookName" placeholder="${isHospital ? 'e.g. Ramesh Rao' : 'e.g. Sri Sai Logistics'}"></div>
+      <div><label>Phone Number *</label><input id="bookPhone" placeholder="e.g. 9876543210"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>${isHospital ? 'Age / Gender' : 'Reference / Order ID'}</label><input id="bookExtra" placeholder="${isHospital ? 'e.g. 42 / Male' : 'e.g. ORD-9021'}"></div>
+      <div><label>${isHospital ? 'Assigned Doctor' : 'Assigned Staff / Lead'}</label><select id="bookStaff">${staffOptions}</select></div>
+    </div>
+    <label>Notes / Reason / Diagnosis</label>
+    <textarea id="bookNotes" rows="3" placeholder="${isHospital ? 'Admission reason, ward notes...' : 'Booking purpose, transfer route or notes...'}"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="confirmBookResource('${item.id}')">${isHospital ? 'Confirm Bed Booking' : 'Confirm Booking'}</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
+
+function confirmBookResource(resId) {
+  const org = organizations[currentOrgId];
+  const list = ensureOrgResources(org);
+  const item = list.find(r => r.id === resId);
+  if (!item) return;
+
+  const name = (document.getElementById("bookName")?.value || "").trim();
+  const phone = (document.getElementById("bookPhone")?.value || "").trim();
+  if (!name || !phone) return showToast("Name and phone number are required!");
+
+  const extra = (document.getElementById("bookExtra")?.value || "").trim();
+  const staff = document.getElementById("bookStaff")?.value || "";
+  const notes = (document.getElementById("bookNotes")?.value || "").trim();
+
+  item.status = "Occupied";
+  item.occupant = name;
+  item.bookingDetails = {
+    name,
+    phone,
+    extra,
+    staff,
+    notes,
+    bookedAt: new Date().toLocaleString()
+  };
+
+  closeUniversalModal();
+  renderReceptionBedsView();
+  showToast(`${item.name} booked for ${name}!`);
+}
+
+function toggleStaffAvailability(empId) {
+  const org = organizations[currentOrgId];
+  const emp = (org?.employees || []).find(e => e.id === empId);
+  if (!emp) return;
+  const cycle = ["Present", "Busy", "Off Duty"];
+  const current = emp.availability || (emp.status === "Present" ? "Present" : "Off Duty");
+  const next = cycle[(cycle.indexOf(current) + 1) % cycle.length];
+  emp.availability = next;
+  emp.status = next;
+  showToast(`${emp.name} status updated to ${next === "Present" ? "Available" : next}!`);
+  renderReceptionStaffView();
+  renderReceptionDeskView();
+}
+
+function renderReceptionBedsView() {
+  const org = organizations[currentOrgId];
+  const container = document.getElementById("receptionBedsContent");
+  const titleEl = document.getElementById("receptionBedsTitle");
+  const subEl = document.getElementById("receptionBedsSubtitle");
+  if (!org || !container) return;
+
+  const resources = ensureOrgResources(org);
+  const availableCount = resources.filter(r => r.status === "Available").length;
+  const occupiedCount = resources.length - availableCount;
+  const isHospital = org.sector === "Hospital";
+
+  if (titleEl) titleEl.textContent = isHospital ? "🛏️ Hospital Beds & Patient Booking" : `${org.icon || "📦"} ${org.sector} ${org.resourcePlural || "Units & Booking"}`;
+  if (subEl) subEl.textContent = `View live availability, enter ${isHospital ? "patient details" : "client/booking details"} to book, or vacate/release with one click.`;
+
+  const cardsHtml = resources.map(r => {
+    const isAvail = r.status === "Available";
+    const bd = r.bookingDetails;
+    return `
+      <div class="panel" style="margin-bottom:0;border:1px solid ${isAvail ? '#bbf7d0' : '#fecdd3'};background:${isAvail ? '#f0fdf4' : '#fff1f2'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+          <b style="font-size:14px;color:var(--navy)">${escapeHtml(r.name)}</b>
+          <span class="status ${isAvail ? 'present' : 'absent'}">${isAvail ? 'Available' : 'Booked'}</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">${escapeHtml(r.group)} • <code>${escapeHtml(r.id)}</code></div>
+        ${bd ? `
+          <div style="background:#fff;border:1px solid #fecdd3;border-radius:8px;padding:10px;font-size:11.5px;line-height:1.55;margin-bottom:10px">
+            <div><b>${isHospital ? 'Patient' : 'Client'}:</b> ${escapeHtml(bd.name)}</div>
+            <div><b>Phone:</b> ${escapeHtml(bd.phone)}</div>
+            ${bd.staff ? `<div><b>${isHospital ? 'Doctor' : 'Assigned'}:</b> ${escapeHtml(bd.staff)}</div>` : ''}
+            ${bd.extra ? `<div><b>${isHospital ? 'Age/Gender' : 'Ref'}:</b> ${escapeHtml(bd.extra)}</div>` : ''}
+            ${bd.notes ? `<div><b>Notes:</b> ${escapeHtml(bd.notes)}</div>` : ''}
+            <div style="color:var(--muted);font-size:10.5px;margin-top:4px">Booked: ${escapeHtml(bd.bookedAt)}</div>
+          </div>
+        ` : (r.occupant ? `<div style="font-size:12px;margin-bottom:10px"><b>Occupied by:</b> ${escapeHtml(r.occupant)}</div>` : `<div style="font-size:12px;color:#166534;margin-bottom:10px">Ready for immediate booking.</div>`)}
+        <button class="btn ${isAvail ? 'btn-blue' : ''}" style="width:100%;${isAvail ? '' : 'background:#dc2626;color:#fff'}" onclick="toggleResourceStatus('${r.id}')">
+          ${isAvail ? (isHospital ? '🛏 Book Bed (Enter Patient Details)' : '📌 Book / Assign (Enter Details)') : (isHospital ? '✓ Vacate Bed' : '✓ Release / Free')}
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="label">TOTAL ${isHospital ? 'BEDS' : 'UNITS'}</div><div class="value">${resources.length}</div></div>
+      <div class="kpi"><div class="label">AVAILABLE</div><div class="value" style="color:var(--green)">${availableCount}</div></div>
+      <div class="kpi"><div class="label">BOOKED / OCCUPIED</div><div class="value" style="color:#dc2626">${occupiedCount}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:14px">
+      ${cardsHtml}
+    </div>
+  `;
+}
+
+function renderReceptionStaffView() {
+  const org = organizations[currentOrgId];
+  const container = document.getElementById("receptionStaffContent");
+  const titleEl = document.getElementById("receptionStaffTitle");
+  const subEl = document.getElementById("receptionStaffSubtitle");
+  if (!org || !container) return;
+
+  const isHospital = org.sector === "Hospital";
+  if (titleEl) titleEl.textContent = isHospital ? "👨‍⚕️ Doctors Presence & Availability Today" : `👥 ${org.sector} Staff Presence & Availability`;
+  if (subEl) subEl.textContent = `Check who is present today, shift timings, clock-in status, and toggle availability.`;
+
+  const staffList = isHospital
+    ? ((org.employees || []).filter(e => /dr\.|doctor|specialist|radiologist|lead/i.test(e.name + " " + e.role)).length
+        ? (org.employees || []).filter(e => /dr\.|doctor|specialist|radiologist|lead/i.test(e.name + " " + e.role))
+        : (org.employees || []))
+    : (org.employees || []);
+
+  const presentCount = staffList.filter(d => (d.availability || d.status) === "Present" || (d.availability || d.status) === "Available").length;
+  const busyCount = staffList.filter(d => (d.availability || d.status) === "Busy").length;
+  const offCount = staffList.length - presentCount - busyCount;
+
+  const rows = staffList.map(d => {
+    const st = d.availability || (d.status === "Present" ? "Present" : d.status);
+    const isPresent = st === "Present" || st === "Available";
+    const badgeClass = isPresent ? "present" : (st === "Busy" ? "late" : "absent");
+    const label = isPresent ? "Present Today" : st;
+    return `
+      <tr>
+        <td><b>${escapeHtml(d.name)}</b><br><small style="color:var(--muted)">${escapeHtml(d.id)} • ${escapeHtml(d.role)}</small></td>
+        <td>${escapeHtml(d.dept)}</td>
+        <td>${escapeHtml(d.shift)}</td>
+        <td>${escapeHtml(d.login || "—")}</td>
+        <td><span class="status ${badgeClass}">${escapeHtml(label)}</span></td>
+        <td><button class="action action-primary" onclick="toggleStaffAvailability('${d.id}')">Switch Status</button></td>
+      </tr>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="label">TOTAL ${isHospital ? 'DOCTORS' : 'STAFF'}</div><div class="value">${staffList.length}</div></div>
+      <div class="kpi"><div class="label">PRESENT TODAY</div><div class="value" style="color:var(--green)">${presentCount}</div></div>
+      <div class="kpi"><div class="label">BUSY</div><div class="value" style="color:#d97706">${busyCount}</div></div>
+      <div class="kpi"><div class="label">OFF DUTY</div><div class="value" style="color:#dc2626">${offCount}</div></div>
+    </div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>${isHospital ? 'DOCTOR' : 'PERSONNEL'}</th><th>DEPARTMENT</th><th>SHIFT</th><th>CLOCK-IN</th><th>STATUS TODAY</th><th>ACTION</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderReceptionDeskView() {
+  const org = organizations[currentOrgId];
+  const container = document.getElementById("receptionDeskContent");
+  const titleEl = document.getElementById("receptionDeskTitle");
+  const subEl = document.getElementById("receptionDeskSubtitle");
+  if (!org || !container) return;
+
+  if (org.sector === "Hospital") {
+    if (titleEl) titleEl.textContent = "🏥 Hospital Reception — OP Registration & Billing";
+    if (subEl) subEl.textContent = "Register new patients, book OP appointments, add lab tests & fees, collect Cash/UPI/Card, and print receipts.";
+    const doctors = (org.employees || []).filter(e => /dr\.|doctor|specialist|radiologist|lead/i.test(e.name + " " + e.role));
+    const docOptions = (doctors.length ? doctors : org.employees).map(d => {
+      const st = d.availability || (d.status === "Present" ? "Available" : d.status);
+      return `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)} — ${escapeHtml(d.role)} (${st === "Present" ? "Available" : st})</option>`;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="panel">
+        <h3>🩺 New Patient OP Registration & Billing</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px">
+          <div><label>Patient Name *</label><input id="opPatientName" placeholder="e.g. Suresh Babu"></div>
+          <div><label>Age / Gender</label><input id="opPatientAge" placeholder="e.g. 34 / Male"></div>
+          <div><label>Phone Number *</label><input id="opPatientPhone" placeholder="e.g. 9876543210"></div>
+          <div><label>Assign Doctor *</label><select id="opDoctor">${docOptions}</select></div>
+          <div><label>Appointment Date & Time</label><input id="opApptTime" type="datetime-local"></div>
+          <div><label>Consultation Fee (₹) *</label><input id="opConsultFee" type="number" value="500" oninput="recalcHospitalOpTotal()"></div>
+          <div><label>Lab Tests / Procedures</label><input id="opTests" placeholder="e.g. CBC, X-Ray, ECG" oninput="recalcHospitalOpTotal()"></div>
+          <div><label>Tests Cost (₹)</label><input id="opTestsFee" type="number" value="0" oninput="recalcHospitalOpTotal()"></div>
+          <div><label>Total Payable (₹)</label><input id="opTotalFee" type="number" value="500" readonly style="font-weight:800;color:var(--green);background:#f0fdf4"></div>
+          <div><label>Payment Mode *</label>
+            <select id="opPayMode">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-blue" style="margin-top:16px;width:100%;padding:12px" onclick="submitHospitalOpBill()">💾 Save OP Bill & Print Receipt</button>
+      </div>
+    `;
+  } else {
+    const isLogistics = /logistic/i.test(org.sector);
+    if (titleEl) titleEl.textContent = `${org.icon || "📦"} ${org.sector} Operations & Transfer Billing`;
+    if (subEl) subEl.textContent = `Manage ${isLogistics ? "item transfers, distances, and freight charges" : "sector items, products, transfers, and service costs"} with instant Cash/UPI/Card receipts.`;
+
+    container.innerHTML = `
+      <div class="panel">
+        <h3>${org.icon || "📦"} New ${escapeHtml(org.sector)} Transfer / Order Bill</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px">
+          <div><label>Client / Party Name *</label><input id="opsPartyName" placeholder="e.g. Sri Sai Distributors"></div>
+          <div><label>Product / Item to Transfer *</label><input id="opsItemName" placeholder="e.g. Steel Coils / Industrial Parts"></div>
+          <div><label>From Location *</label><input id="opsFrom" placeholder="e.g. Karimnagar"></div>
+          <div><label>To Location *</label><input id="opsTo" placeholder="e.g. Hyderabad"></div>
+          <div><label>Distance (km)</label><input id="opsDistance" type="number" value="165"></div>
+          <div><label>Item Cost (₹) *</label><input id="opsItemCost" type="number" value="12000" oninput="recalcSectorOpsTotal()"></div>
+          <div><label>Transfer / Service Fee (₹)</label><input id="opsServiceFee" type="number" value="1500" oninput="recalcSectorOpsTotal()"></div>
+          <div><label>Total Payable (₹)</label><input id="opsTotalFee" type="number" value="13500" readonly style="font-weight:800;color:var(--green);background:#f0fdf4"></div>
+          <div><label>Payment Mode *</label>
+            <select id="opsPayMode">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+          <div><label>Amount Paid (₹) *</label><input id="opsAmountPaid" type="number" value="13500"></div>
+        </div>
+        <button class="btn btn-blue" style="margin-top:16px;width:100%;padding:12px" onclick="submitSectorOpsBill()">💾 Save Bill & Print Receipt</button>
+      </div>
+    `;
+  }
+}
+
+function renderSectorBillsViews() {
+  const list = sectorBills.filter(b => b.orgId === currentOrgId);
+  const totalAmt = list.reduce((sum, b) => sum + (b.paid || 0), 0);
+  const cashAmt = list.filter(b => b.payMode === "Cash").reduce((sum, b) => sum + (b.paid || 0), 0);
+  const digitalAmt = list.filter(b => b.payMode !== "Cash").reduce((sum, b) => sum + (b.paid || 0), 0);
+
+  if (document.getElementById("adminBillsBadge")) document.getElementById("adminBillsBadge").textContent = list.length;
+  if (document.getElementById("kBillsCount")) document.getElementById("kBillsCount").textContent = list.length;
+  if (document.getElementById("kBillsTotal")) document.getElementById("kBillsTotal").textContent = `₹ ${totalAmt.toLocaleString("en-IN")}`;
+  if (document.getElementById("kBillsCash")) document.getElementById("kBillsCash").textContent = `₹ ${cashAmt.toLocaleString("en-IN")}`;
+  if (document.getElementById("kBillsDigital")) document.getElementById("kBillsDigital").textContent = `₹ ${digitalAmt.toLocaleString("en-IN")}`;
+
+  const rowHtml = list.length ? list.map(b => `
+    <tr>
+      <td><b>${b.id}</b></td>
+      <td><small>${escapeHtml(b.date)}</small></td>
+      <td>${escapeHtml(b.category)}</td>
+      <td><b>${escapeHtml(b.party)}</b></td>
+      <td style="max-width:260px;white-space:normal">${escapeHtml(b.details)}</td>
+      <td><b style="color:var(--green)">₹ ${b.paid.toLocaleString("en-IN")}</b></td>
+      <td><span class="pill" style="font-size:10px">${b.payMode}</span></td>
+      <td><span class="status ${b.status === "Paid" ? "present" : "late"}">${b.status}</span></td>
+      <td><button class="action action-primary" onclick="openPrintableReceipt('${b.id}')">🖨 Receipt</button></td>
+    </tr>
+  `).join("") : `<tr><td colspan="9" style="text-align:center;padding:16px;color:var(--muted)">No bills generated yet.</td></tr>`;
+
+  const adminT = document.getElementById("adminBillsTableRows");
+  const recT = document.getElementById("receptionBillsTableRows");
+  if (adminT) adminT.innerHTML = rowHtml;
+  if (recT) recT.innerHTML = list.length ? list.map(b => `
+    <tr>
+      <td><b>${b.id}</b></td>
+      <td><small>${escapeHtml(b.date)}</small></td>
+      <td>${escapeHtml(b.category)}</td>
+      <td><b>${escapeHtml(b.party)}</b></td>
+      <td style="max-width:260px;white-space:normal">${escapeHtml(b.details)}</td>
+      <td><b style="color:var(--green)">₹ ${b.paid.toLocaleString("en-IN")}</b></td>
+      <td><span class="pill" style="font-size:10px">${b.payMode}</span></td>
+      <td><button class="action action-primary" onclick="openPrintableReceipt('${b.id}')">🖨 Print</button></td>
+    </tr>
+  `).join("") : `<tr><td colspan="8" style="text-align:center;padding:16px;color:var(--muted)">No bills generated yet.</td></tr>`;
+}
+
+function openPrintableReceipt(billId) {
+  const b = sectorBills.find(x => x.id === billId);
+  const org = organizations[currentOrgId];
+  if (!b || !org) return;
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>Payment Receipt — ${b.id}</h3>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    <div class="payslip-sheet">
+      <div style="text-align:center;border-bottom:2px solid #0b1730;padding-bottom:10px;margin-bottom:12px">
+        <b style="font-size:16px;color:#0b1730">${escapeHtml(org.name)}</b>
+        <div style="font-size:11px;color:var(--muted)">${escapeHtml(org.sector)} • Org ID: ${org.orgId}</div>
+      </div>
+      <div class="payslip-meta-grid">
+        <div>Receipt No: <b>${b.id}</b></div>
+        <div>Date: <b>${escapeHtml(b.date)}</b></div>
+        <div>Party / Patient: <b>${escapeHtml(b.party)}</b></div>
+        <div>Payment Mode: <b>${b.payMode}</b></div>
+      </div>
+      <div style="padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;font-size:12px">
+        <b>Category:</b> ${escapeHtml(b.category)}<br>
+        <b>Details:</b> ${escapeHtml(b.details)}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#0b1730;color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:12px">
+        <div><div style="font-size:10px;opacity:0.8">AMOUNT PAID (${b.payMode.toUpperCase()})</div></div>
+        <div style="font-size:20px;font-weight:800;color:#4ade80">₹ ${b.paid.toLocaleString("en-IN")}</div>
+      </div>
+      <button class="btn btn-blue" style="width:100%" onclick="window.print()">🖨 Print Receipt</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
 </script>
 </body>
 </html>
