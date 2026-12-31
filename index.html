@@ -225,6 +225,50 @@ button, input, select, textarea { font: inherit; }
 .grid2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; margin-bottom: 16px; width: 100%; }
 .panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02); display: flex; flex-direction: column; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; margin-bottom: 16px; }
 .panel h3 { margin: 0 0 14px; font-size: 15px; color: var(--navy); font-weight: 700; }
+.panel label { display: block; font-size: 11px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.04em; margin: 12px 0 6px; }
+.panel input, .panel select, .panel textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: var(--navy);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.panel input:focus, .panel select:focus, .panel textarea:focus {
+  background: #fff;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.settings-header-banner {
+  background: linear-gradient(135deg, #0b1730 0%, #172a4d 60%, #1e3a8a 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 22px 26px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  box-shadow: 0 10px 26px rgba(11, 23, 48, 0.18);
+}
+.settings-card-accent {
+  border-top: 3px solid var(--navy);
+}
+.settings-terminal-log {
+  margin-top: 14px;
+  font-size: 12px;
+  color: #38bdf8;
+  font-family: 'JetBrains Mono', monospace;
+  background: #0b1730;
+  border: 1px solid #1e3a8a;
+  border-radius: 10px;
+  padding: 12px 14px;
+  line-height: 1.5;
+}
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; max-width: 100%; display: block; }
 .table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .table th { color: #64748b; text-align: left; font-weight: 700; background: #fafbfc; padding: 11px 9px; white-space: nowrap; }
@@ -616,8 +660,49 @@ button, input, select, textarea { font: inherit; }
       </section>
 
       <section id="view-payslips" class="view-section hidden">
-        <div class="dash-head"><div><h1>Compensation & Salary Disbursal</h1><div class="sub">Calculated based on attended days (Base Pay / Total Month Days × Attended Days)</div></div></div>
-        <div class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>EMPLOYEE</th><th>ROLE</th><th>ATTENDED DAYS</th><th>MONTHLY BASE</th><th>CALCULATED NET SALARY</th><th>ACTIONS</th></tr></thead><tbody id="payslipsTableRows"></tbody></table></div></div>
+        <div class="dash-head">
+          <div>
+            <h1>💳 Compensation, Monthly Payslips & Approvals</h1>
+            <div class="sub">Both <b>Admin</b> and <b>HR</b> can generate, approve, export CSV, and print employee monthly salary & attendance details.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="payrollMonthSelect" onchange="renderPayslips()" style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:13px;font-weight:600;color:var(--navy)">
+              <option value="October 2026">October 2026</option>
+              <option value="November 2026">November 2026</option>
+              <option value="December 2026" selected>December 2026</option>
+              <option value="January 2027">January 2027</option>
+            </select>
+            <button class="btn btn-blue" onclick="generateAllPayslips()">⚙️ Generate All</button>
+            <button class="btn" style="background:#16a34a;color:#fff" onclick="approveAllPayslips()">✓ Approve All</button>
+            <button class="btn" style="background:#0b1730;color:#fff" onclick="exportPayslipsCSV()">📥 Export CSV</button>
+            <button class="btn" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#1e293b" onclick="window.print()">🖨 Print Report</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <div>
+              <h3 style="margin:0">Monthly Salary & Attendance Sheet — <span id="payrollMonthTitle" style="color:var(--blue)">December 2026</span></h3>
+              <div class="sub">Formula: (Monthly Base ÷ Total Days) × Attended Days + Overtime − Deductions</div>
+            </div>
+            <span class="pill" id="payrollApprovalSummary">0 / 0 Approved</span>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>EMPLOYEE</th>
+                  <th>ROLE</th>
+                  <th>ATTENDED DAYS</th>
+                  <th>MONTHLY BASE</th>
+                  <th>CALCULATED NET SALARY</th>
+                  <th>PAYSLIP STATUS</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="payslipsTableRows"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section id="view-admin-tickets" class="view-section hidden">
@@ -670,14 +755,6 @@ button, input, select, textarea { font: inherit; }
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section id="view-settings" class="view-section hidden">
-        <div class="dash-head"><div><h1>Organization Settings</h1><div class="sub">Configure tolerances and identity</div></div></div>
-        <div class="grid2">
-          <div class="panel"><h3>Enterprise Identity</h3><label>Legal Entity Name</label><input id="settingOrgNameInput" value="Facility Name"><label>Organization Identifier (UID)</label><input id="settingOrgIdInput" value="ORG-001" disabled style="background:#f8fafc;font-family:monospace;font-weight:700"></div>
-          <div class="panel"><h3>Geo-Fencing & Precision</h3><label>Geo-Fence Radius (Meters)</label><input type="number" value="350"><label>Tardiness Grace Buffer (Minutes)</label><input type="number" value="15"></div>
         </div>
       </section>
 
@@ -832,22 +909,79 @@ button, input, select, textarea { font: inherit; }
         </div>
       </section>
       <section id="view-settings" class="view-section hidden">
-        <div class="dash-head"><div><h1>Organization Settings</h1><div class="sub">Configure tolerances, biometric devices, and identity</div></div></div>
-        <div class="grid2">
-          <div class="panel"><h3>Enterprise Identity</h3><label>Legal Entity Name</label><input id="settingOrgNameInput" value="Facility Name"><label>Organization Identifier (UID)</label><input id="settingOrgIdInput" value="ORG-001" disabled style="background:#f8fafc;font-family:monospace;font-weight:700"></div>
-          <div class="panel"><h3>Geo-Fencing & Precision</h3><label>Geo-Fence Radius (Meters)</label><input type="number" value="350"><label>Tardiness Grace Buffer (Minutes)</label><input type="number" value="15"></div>
+        <div class="dash-head">
+          <div>
+            <h1>Organization Settings</h1>
+            <div class="sub">Enterprise identity, geo-fencing policies, security tolerances, and biometric hardware control</div>
+          </div>
+          <button class="btn btn-blue" onclick="showToast('All organization settings saved successfully!')">💾 Save All Changes</button>
+        </div>
+
+        <div class="settings-header-banner">
+          <div>
+            <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#93c5fd;font-weight:700">Enterprise Control Policy</div>
+            <h2 style="margin:4px 0 4px;font-size:20px;font-weight:800">System Configuration & Hardware Bridge</h2>
+            <div style="font-size:12.5px;color:#cbd5e1">Manage tenant identity, strict attendance perimeters, and live biometric terminal integrations.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="status present" style="font-size:11px;padding:6px 12px">🛡️ Tenant Isolation Active</span>
+            <span class="status present" id="bioStatusBadge" style="font-size:11px;padding:6px 12px">🟢 Bridge Ready</span>
+          </div>
+        </div>
+
+        <div class="grid2" style="grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px">
+          <div class="panel settings-card-accent" style="margin-bottom:0">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <h3 style="margin:0">🏢 Enterprise Identity</h3>
+              <span class="pill" style="font-size:10px">Primary Tenant</span>
+            </div>
+            <div class="sub" style="margin-bottom:10px">Official organization details displayed on payslips & reports</div>
+            <label>Legal Entity Name</label>
+            <input id="settingOrgNameInput" value="Apex Healthcare & Research Institute (Main Branch)">
+            <label>Organization Identifier (UID)</label>
+            <input id="settingOrgIdInput" value="HOSP-001" disabled style="background:#eef2f6;font-family:'JetBrains Mono',monospace;font-weight:700;color:#1e3a8a;cursor:not-allowed">
+            <label>Compliance & Contact Email</label>
+            <input type="email" value="admin@apexhealth.org" placeholder="admin@organization.com">
+          </div>
+
+          <div class="panel settings-card-accent" style="margin-bottom:0;border-top-color:#2563eb">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <h3 style="margin:0">📍 Geo-Fencing & Attendance Rules</h3>
+              <span class="pill" style="font-size:10px">Strict Mode</span>
+            </div>
+            <div class="sub" style="margin-bottom:10px">Define permitted check-in radius and late arrival tolerances</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div>
+                <label>Geo-Fence Radius (Meters)</label>
+                <input type="number" value="350" min="50" max="5000">
+              </div>
+              <div>
+                <label>Grace Buffer (Minutes)</label>
+                <input type="number" value="15" min="0" max="60">
+              </div>
+            </div>
+            <label>Attendance Verification Policy</label>
+            <select>
+              <option>Biometric + GPS Geo-Fence (Recommended)</option>
+              <option>Biometric Terminal Only</option>
+              <option>GPS Geo-Fence Only</option>
+            </select>
+            <label>Auto-Mark Absent After (Hours)</label>
+            <input type="number" value="4" min="1" max="12">
+          </div>
         </div>
 
         <!-- Biometric Machine Integration Panel -->
-        <div class="panel" style="border:1px solid #bfdbfe;background:linear-gradient(135deg,#f8fbff,#f0f9ff)">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+        <div class="panel settings-card-accent" style="border-top-color:#0b1730;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%)">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e2e8f0">
             <div>
-              <h3 style="margin:0;color:var(--navy)">🖐️ Biometric Machine Integration (eSSL / ZKTeco / Hikvision)</h3>
-              <div class="sub">Connect attendance hardware via ADMS Push API or local webhook bridge</div>
+              <h3 style="margin:0;color:var(--navy);font-size:16px">🖐️ Biometric Machine Integration (eSSL / ZKTeco / Hikvision)</h3>
+              <div class="sub">Connect physical attendance hardware via ADMS Push API or local webhook bridge</div>
             </div>
-            <span class="status present" id="bioStatusBadge">🟢 Bridge Ready</span>
+            <span class="pill-purple" style="font-size:10.5px">ADMS v2.4 Protocol</span>
           </div>
-          <div class="grid2" style="margin-bottom:0">
+
+          <div class="grid2" style="grid-template-columns:1.25fr 1fr;gap:18px;margin-bottom:0">
             <div>
               <label>Device Brand / Protocol</label>
               <select id="bioDeviceBrand">
@@ -858,25 +992,27 @@ button, input, select, textarea { font: inherit; }
               <label>Device Local IP / Serial No.</label>
               <input id="bioDeviceIp" value="192.168.1.201  (SN: ZK-HOSP-01)" placeholder="e.g. 192.168.1.201">
               <label>Server Push Webhook Endpoint</label>
-              <input id="bioWebhookUrl" value="https://api.yourdomain.com/api/biometric/punch" style="font-family:monospace;font-size:12px">
+              <input id="bioWebhookUrl" value="https://api.yourdomain.com/api/biometric/punch" style="font-family:'JetBrains Mono',monospace;font-size:12px;background:#fff">
             </div>
-            <div style="display:flex;flex-direction:column;justify-content:space-between;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px">
+
+            <div style="display:flex;flex-direction:column;justify-content:space-between;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:18px">
               <div>
-                <b style="font-size:13px;color:var(--navy)">Test Live Biometric Punch</b>
-                <div style="font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.5">
-                  Simulate an incoming fingerprint/face scan from the device. This will update the selected employee's check-in time and increment their attended days.
+                <b style="font-size:13.5px;color:var(--navy);display:flex;align-items:center;gap:6px">⚡ Test Live Biometric Punch</b>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5">
+                  Simulate an incoming fingerprint or face scan from the device to verify live sync with attendance logs and payroll.
                 </div>
                 <label>Select Employee to Scan</label>
                 <select id="bioTestEmpSelect"></select>
               </div>
-              <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+              <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
                 <button class="btn btn-blue" style="flex:1" onclick="simulateBiometricPunch()">🖐️ Simulate Punch</button>
-                <button class="btn" style="background:#f1f5f9;border:1px solid #cbd5e1" onclick="saveBiometricConfig()">Save Config</button>
+                <button class="btn" style="background:#0b1730;color:#fff" onclick="saveBiometricConfig()">Save Config</button>
               </div>
             </div>
           </div>
-          <div id="bioLastLog" style="margin-top:12px;font-size:11.5px;color:#475569;font-family:'JetBrains Mono',monospace;background:#fff;border:1px dashed #cbd5e1;border-radius:8px;padding:10px">
-            Last Device Event: Waiting for biometric scan...
+
+          <div id="bioLastLog" class="settings-terminal-log">
+            $ biometric-bridge --status :: Waiting for incoming device punch event...
           </div>
         </div>
       </section>
@@ -1058,210 +1194,579 @@ function applyRoleNav() {
   else { empNav.classList.remove("hidden"); sideBrand.textContent = "EMPLOYEE SELF-SERVICE"; badgeArea.innerHTML = `<span class="pill">${org.icon || '🏢'} ${org.sector} (${org.orgId})</span>`; avatar.className = "avatar"; const emp = (org.employees || []).find(e => e.id === currentEmployeeId) || org.employees[0]; avatar.textContent = emp.name.split(" ").map(n => n[0]).join("").slice(0, 2); uName.textContent = emp.name; uRole.textContent = `${emp.id} · ${emp.dept}`; aiWidget?.classList.remove("hidden"); btnHeaderAskBot?.classList.remove("hidden"); renderEmployeeAllViews(); }
 }
 
-function toggleMobileSidebar(forceState) { const s = document.getElementById("appSidebar"), b = document.getElementById("sidebarBackdrop"); if (!s || !b) return; const open = typeof forceState === "boolean" ? forceState : !s.classList.contains("mobile-open"); s.classList.toggle("mobile-open", open); b.classList.toggle("active", open); }
+function toggleMobileSidebar(forceState) {
+  const sidebar = document.getElementById("appSidebar");
+  const backdrop = document.getElementById("sidebarBackdrop");
+  if (!sidebar || !backdrop) return;
+  const open = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("mobile-open");
+  sidebar.classList.toggle("mobile-open", open);
+  backdrop.classList.toggle("active", open);
+}
 
 function switchTab(tabName) {
-  document.querySelectorAll(".sidebar .side-item").forEach(item => { item.classList.toggle("active", item.getAttribute("data-tab") === tabName); item.classList.toggle("active-purple", currentUserRole === "superadmin" && item.getAttribute("data-tab") === tabName); });
+  document.querySelectorAll(".sidebar .side-item").forEach(item => {
+    item.classList.toggle("active", item.getAttribute("data-tab") === tabName);
+    item.classList.toggle("active-purple", currentUserRole === "superadmin" && item.getAttribute("data-tab") === tabName);
+  });
   document.querySelectorAll(".view-section").forEach(view => view.classList.add("hidden"));
-  document.getElementById(`view-${tabName}`)?.classList.remove("hidden");
-  if (currentUserRole === "superadmin") { if (tabName === "super-overview") renderSuperFleet(); if (tabName === "super-sectors") renderSuperSectorsView(); if (tabName === "super-queries") renderSuperQueriesView(); if (tabName === "super-retentions") renderSuperRetentionsView(); }
-  else if (currentUserRole === "admin" || currentUserRole === "hr") { renderAllSectorAdminViews(); }
-  else { renderEmployeeAllViews(); }
+  const activeView = document.getElementById(`view-${tabName}`);
+  if (activeView) activeView.classList.remove("hidden");
+
+  if (currentUserRole === "superadmin") {
+    if (tabName === "super-overview" && typeof renderSuperFleet === "function") renderSuperFleet();
+    if (tabName === "super-sectors" && typeof renderSuperSectorsView === "function") renderSuperSectorsView();
+    if (tabName === "super-queries" && typeof renderSuperQueriesView === "function") renderSuperQueriesView();
+    if (tabName === "super-retentions" && typeof renderSuperRetentionsView === "function") renderSuperRetentionsView();
+  } else if (currentUserRole === "admin" || currentUserRole === "hr") {
+    renderAllSectorAdminViews();
+  } else if (currentUserRole === "employee") {
+    renderEmployeeAllViews();
+  }
   if (window.innerWidth <= 768) toggleMobileSidebar(false);
 }
 
 function renderAllSectorAdminViews() {
-  const org = organizations[currentOrgId]; if (!org) return;
-  document.getElementById("dashTitle").textContent = org.name;
-  document.getElementById("dashSubtitle").textContent = `Sector: ${org.sector} · Organization ID: ${org.orgId}`;
-  document.getElementById("kEmployees").textContent = org.totalStaff || org.employees.length;
-  document.getElementById("kPresent").textContent = org.present || org.employees.length;
-  document.getElementById("kWorking").textContent = org.working || org.employees.length;
-  document.getElementById("kLate").textContent = org.late || 0;
-  document.getElementById("kAttendanceRate").textContent = org.totalStaff ? `${Math.round((org.present / org.totalStaff) * 100)}% attendance` : '100% attendance';
+  const org = organizations[currentOrgId];
+  if (!org) return;
+  if (!org.employees) org.employees = [];
+  if (!org.tasks) org.tasks = [];
+  if (!org.shifts) org.shifts = [];
+  if (!org.departments) org.departments = ["Operations"];
+  if (!org.resignations) org.resignations = [];
+  if (!org.workloadRequests) org.workloadRequests = [];
+
+  if (document.getElementById("dashTitle")) document.getElementById("dashTitle").textContent = org.name;
+  if (document.getElementById("dashSubtitle")) document.getElementById("dashSubtitle").textContent = `Sector: ${org.sector} · Organization ID: ${org.orgId}`;
+  if (document.getElementById("kEmployees")) document.getElementById("kEmployees").textContent = org.totalStaff || org.employees.length;
+  if (document.getElementById("kPresent")) document.getElementById("kPresent").textContent = org.present || org.employees.length;
+  if (document.getElementById("kWorking")) document.getElementById("kWorking").textContent = org.working || org.employees.length;
+  if (document.getElementById("kLate")) document.getElementById("kLate").textContent = org.late || 0;
+  if (document.getElementById("kAttendanceRate")) document.getElementById("kAttendanceRate").textContent = org.totalStaff ? `${Math.round((org.present / org.totalStaff) * 100)}% attendance` : "100% attendance";
   if (document.getElementById("adminFacilityBannerTitle")) document.getElementById("adminFacilityBannerTitle").textContent = org.name;
   if (document.getElementById("adminBannerUser")) document.getElementById("adminBannerUser").textContent = org.adminUser;
   if (document.getElementById("adminBannerOrgId")) document.getElementById("adminBannerOrgId").textContent = org.orgId;
-  renderDashEmployees(); renderEmployeeDirectory(); renderAttendanceLogs(); renderWorkAssignments(); renderShiftsRoster(); renderReportsView(); renderPayslips(); renderAdminResignationsQueue(); renderAdminTicketsView(); renderHrRequestsView(); renderAdminChatView(); renderAdminWorkloadAlerts(); renderChart(); populateBiometricEmpDropdown();
+  if (document.getElementById("settingOrgNameInput")) document.getElementById("settingOrgNameInput").value = org.name;
+  if (document.getElementById("settingOrgIdInput")) document.getElementById("settingOrgIdInput").value = org.orgId;
+
+  if (typeof renderDashEmployees === "function") renderDashEmployees();
+  renderEmployeeDirectory();
+  renderAttendanceLogs();
+  if (typeof renderWorkAssignments === "function") renderWorkAssignments();
+  if (typeof renderShiftsRoster === "function") renderShiftsRoster();
+  renderReportsView();
+  renderPayslips();
+  renderAdminResignationsQueue();
+  renderHrRequestsView();
+  if (typeof renderAdminTicketsView === "function") renderAdminTicketsView();
+  renderAdminChatView();
+  populateBiometricEmpDropdown();
+  if (typeof renderChart === "function") renderChart();
 }
 
-function renderDashEmployees() { const tbody = document.getElementById("dashEmployeeRows"); if (!tbody) return; const list = organizations[currentOrgId]?.employees || []; tbody.innerHTML = list.length ? list.map(e => { const c = calculateAttendanceSalary(e); return `<tr><td><b>${e.id}</b><br><span style="color:var(--muted)">${escapeHtml(e.name)}</span></td><td>${escapeHtml(e.dept)}</td><td>${e.login || '08:45'}</td><td>${e.logout || '—'}</td><td><b style="color:var(--blue)">${e.attendedDays ?? 24} / ${e.totalDays || 26} Days</b></td><td><b style="color:var(--green)">₹ ${c.netSalary.toLocaleString('en-IN')}</b></td><td><span class="status ${(e.status || 'present').toLowerCase()}">${e.status}</span></td><td><button class="action" onclick="viewDetailedPayslip('${e.id}')">View Salary</button></td></tr>`; }).join("") : `<tr><td colspan="8" style="text-align:center;padding:16px;color:var(--muted)">No staff logged into active shift roster.</td></tr>`; }
+function renderPayslips() {
+  const t = document.getElementById("payslipsTableRows");
+  if (!t) return;
+  const month = document.getElementById("payrollMonthSelect")?.value || "December 2026";
+  const titleEl = document.getElementById("payrollMonthTitle");
+  if (titleEl) titleEl.textContent = month;
 
-function renderChart() {
-  const ctx = document.getElementById("attendanceChart"); if (!ctx) return;
-  if (window.attChart) { try { window.attChart.destroy(); } catch (e) {} }
-  window.attChart = new Chart(ctx, { type: "line", data: { labels: ["Day 1", "Day 5", "Day 10", "Day 15", "Day 20", "Day 24"], datasets: [{ label: "Attendance %", data: [91, 94, 90, 96, 93, 92], borderColor: "#2563eb", backgroundColor: "rgba(37, 99, 235, 0.1)", borderWidth: 2.5, tension: 0.4, fill: true }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 70, max: 100 } } } });
+  const list = organizations[currentOrgId]?.employees || [];
+  let approvedCount = 0;
+
+  t.innerHTML = list.map(e => {
+    const c = calculateAttendanceSalary(e);
+    const status = getPayslipRecord(currentOrgId, month, e.id);
+    if (status === "Approved") approvedCount++;
+    const badgeClass = status === "Approved" ? "present" : (status === "Generated" ? "late" : "open-status");
+
+    return `
+      <tr>
+        <td><b>${escapeHtml(e.name)} (${e.id})</b></td>
+        <td>${escapeHtml(e.role)}</td>
+        <td><b style="color:var(--blue)">${e.attendedDays} / ${e.totalDays} Days</b></td>
+        <td>₹ ${e.basePay.toLocaleString('en-IN')}</td>
+        <td><b style="color:var(--green)">₹ ${c.netSalary.toLocaleString('en-IN')}</b></td>
+        <td><span class="status ${badgeClass}">${status}</span></td>
+        <td>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            ${status === "Not Generated" ? `<button class="action action-primary" onclick="generateSinglePayslip('${e.id}')">Generate</button>` : ""}
+            ${status !== "Approved" ? `<button class="action" style="background:#e9f8ef;color:#16803d;border-color:#bbf7d0" onclick="approveSinglePayslip('${e.id}')">Approve ✓</button>` : ""}
+            <button class="action" onclick="viewDetailedPayslip('${e.id}')">View / Print</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  const summary = document.getElementById("payrollApprovalSummary");
+  if (summary) summary.textContent = `${approvedCount} / ${list.length} Approved`;
 }
 
-function renderSuperSectorsView() { const tbody = document.getElementById("superSectorTableRows"); if (!tbody) return; const keys = Object.keys(organizations); tbody.innerHTML = keys.map(id => { const o = organizations[id]; return `<tr><td><b>${o.icon || '🏢'} ${escapeHtml(o.sector)}</b></td><td><b style="font-family:monospace;color:var(--purple)">${escapeHtml(o.orgId)}</b></td><td>${escapeHtml(o.name)}</td><td><b>${escapeHtml(o.adminUser)}</b></td><td>${o.totalStaff} Personnel</td><td><button class="action action-purple" onclick="enterOrgAsAdmin('${o.orgId}')">Login as Admin →</button></td></tr>`; }).join(""); const b = document.getElementById("superSectorCountBadge"); if (b) b.textContent = `${keys.length} Orgs`; }
-function renderSuperFleet() { const c = document.getElementById("superFleetSectorCards"); if (!c) return; c.innerHTML = Object.keys(organizations).map(id => { const o = organizations[id]; return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:24px">${o.icon}</span><span style="font-family:monospace;font-size:11px;font-weight:800;background:#fff;border:1px solid #cbd5e1;padding:2px 8px;border-radius:6px;color:var(--purple)">${o.orgId}</span></div><b style="font-size:14px;color:var(--navy)">${o.sector}</b><div style="font-size:11px;color:var(--muted);margin-bottom:10px">${o.name}</div><button class="action action-purple" style="width:100%" onclick="enterOrgAsAdmin('${o.orgId}')">Login as Admin →</button></div>`; }).join(""); }
-function enterOrgAsAdmin(orgId) { currentOrgId = orgId; currentUserRole = "admin"; applyRoleNav(); switchTab("dashboard"); initSectorBotSession(); showToast(`Switched into ${organizations[orgId].sector} (${orgId}) as Admin`); }
+// Monthly payslip generation & approval store (keyed by orgId -> month -> empId)
+let monthlyPayslipStatus = {};
 
-function renderSuperQueriesView() {
-  const tbody = document.getElementById("superQueriesTableRows"); if (!tbody) return;
-  const list = supportQueries.filter(q => q.target === "Super Admin" || q.status === "Transferred to Super Admin");
-  tbody.innerHTML = list.map(q => `<tr><td><b>${q.id}</b></td><td><b>${escapeHtml(q.sector)}</b><br><small>${q.orgId}</small></td><td>${escapeHtml(q.submitter)}</td><td><span class="pill-purple" style="font-size:10px">${q.status === "Transferred to Super Admin" ? "Transferred" : "Direct"}</span></td><td><b>${escapeHtml(q.subject)}</b></td><td><span class="status">${q.priority}</span></td><td><span class="status ${q.status === 'Resolved' ? 'present' : 'open-status'}">${q.status}</span></td><td><button class="action action-purple" onclick="openRectifyTicketModal('${q.id}')">Rectify</button></td></tr>`).join("");
+function getPayslipRecord(orgId, month, empId) {
+  return monthlyPayslipStatus?.[orgId]?.[month]?.[empId] || "Not Generated";
 }
-function openRectifyTicketModal(id) { const q = supportQueries.find(x => x.id === id); if (!q) return; document.getElementById("universalModalContent").innerHTML = `<h3>Rectify Ticket: ${q.id}</h3><p>${escapeHtml(q.details)}</p><label>Resolution *</label><textarea id="superAdminAnswer" rows="3">${escapeHtml(q.response || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-purple" onclick="saveTicketRectification('${q.id}')">Resolve ✓</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
-function saveTicketRectification(id) { const q = supportQueries.find(x => x.id === id); const a = (document.getElementById("superAdminAnswer")?.value || "").trim(); if (!a) return showToast("Enter resolution!"); if (q) { q.response = a; q.status = "Resolved"; q.resolvedBy = "Super Admin (Root)"; } closeUniversalModal(); renderSuperQueriesView(); showToast(`Ticket #${id} resolved.`); }
 
-function renderAdminTicketsView() {
-  const tbody = document.getElementById("adminTicketsTableRows"); if (!tbody) return;
-  const orgTickets = supportQueries.filter(q => q.orgId === currentOrgId);
-  tbody.innerHTML = orgTickets.map(q => `<tr><td><b>${q.id}</b></td><td>${escapeHtml(q.submitter)}</td><td><b>${escapeHtml(q.subject)}</b></td><td>${escapeHtml(q.target)}</td><td>${q.priority}</td><td><span class="status ${q.status === 'Resolved' ? 'present' : 'open-status'}">${q.status}</span></td><td>${q.status !== 'Resolved' ? `<button class="action action-primary" onclick="openResolveTicketModal('${q.id}')">Resolve</button>` : '✓ Done'}</td></tr>`).join("");
+function setPayslipRecord(orgId, month, empId, status) {
+  if (!monthlyPayslipStatus[orgId]) monthlyPayslipStatus[orgId] = {};
+  if (!monthlyPayslipStatus[orgId][month]) monthlyPayslipStatus[orgId][month] = {};
+  monthlyPayslipStatus[orgId][month][empId] = status;
 }
-function openResolveTicketModal(id) { const q = supportQueries.find(x => x.id === id); if (!q) return; document.getElementById("universalModalContent").innerHTML = `<h3>Resolve Ticket: ${q.id}</h3><label>Resolution Note *</label><textarea id="adminResolveNote" rows="3"></textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-blue" onclick="saveAdminResolvedTicket('${q.id}')">Mark Resolved ✓</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
-function saveAdminResolvedTicket(id) { const q = supportQueries.find(x => x.id === id); const n = (document.getElementById("adminResolveNote")?.value || "").trim(); if (!n) return showToast("Provide note!"); if (q) { q.response = n; q.status = "Resolved"; q.resolvedBy = "Sector Admin"; } closeUniversalModal(); renderAdminTicketsView(); showToast(`Ticket #${id} resolved!`); }
 
-function openRaiseTicketModal(isEmp) { document.getElementById("universalModalContent").innerHTML = `<h3>Raise Support Ticket</h3><label>Route To</label><select id="ticketTargetRecipient"><option value="Sector Admin">Sector Admin</option><option value="Super Admin">Super Admin</option></select><label>Subject *</label><input id="ticketSubjectInput"><label>Priority</label><select id="ticketPriorityInput"><option>Normal</option><option selected>Medium</option><option>High</option></select><label>Details *</label><textarea id="ticketDetailsInput" rows="3"></textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-blue" onclick="saveRaisedTicket(${isEmp})">Dispatch Ticket 🚀</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
-function saveRaisedTicket(isEmp) { const org = organizations[currentOrgId]; const emp = org.employees.find(e => e.id === currentEmployeeId) || org.employees[0]; const subj = (document.getElementById("ticketSubjectInput")?.value || "").trim(); const details = (document.getElementById("ticketDetailsInput")?.value || "").trim(); if (!subj || !details) return showToast("Fill subject & details!"); supportQueries.unshift({ id: `QRY-${Math.floor(1000 + Math.random() * 9000)}`, orgId: org.orgId, sector: org.sector, submitter: isEmp ? `${emp.name} (${emp.id})` : `Sector Admin`, submitterId: isEmp ? emp.id : org.adminUser, role: isEmp ? "employee" : "admin", target: document.getElementById("ticketTargetRecipient").value, subject: subj, details: details, priority: document.getElementById("ticketPriorityInput").value, status: "Open", adminNotes: "", response: "", resolvedBy: "" }); closeUniversalModal(); isEmp ? (renderEmployeeTicketsView(), renderEmployeeRecentTicketsWidget()) : renderAdminTicketsView(); showToast("Ticket dispatched!"); }
+function generateSinglePayslip(empId) {
+  const month = document.getElementById("payrollMonthSelect")?.value || "December 2026";
+  setPayslipRecord(currentOrgId, month, empId, "Generated");
+  renderPayslips();
+  showToast(`Payslip generated for ${empId} (${month})!`);
+}
 
-function renderEmployeeTicketsView() { const t = document.getElementById("empTicketsTableRows"); if (!t) return; const l = supportQueries.filter(q => q.submitterId === currentEmployeeId); t.innerHTML = l.length ? l.map(q => `<tr><td><b>${q.id}</b></td><td>${escapeHtml(q.target)}</td><td><b>${escapeHtml(q.subject)}</b></td><td>${q.priority}</td><td><span class="status ${q.status === 'Resolved' ? 'present' : 'open-status'}">${q.status}</span></td><td>${escapeHtml(q.response || 'Under review...')}</td><td><button class="action" onclick="viewTicketFullDetails('${q.id}')">View</button></td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--muted)">No tickets raised yet.</td></tr>`; }
-function renderEmployeeRecentTicketsWidget() { const t = document.getElementById("empRecentTicketsWidgetRows"); if (!t) return; const l = supportQueries.filter(q => q.submitterId === currentEmployeeId).slice(0, 3); t.innerHTML = l.length ? l.map(q => `<tr><td><b>${q.id}</b></td><td>${escapeHtml(q.target)}</td><td><b>${escapeHtml(q.subject)}</b></td><td>${q.priority}</td><td><span class="status ${q.status === 'Resolved' ? 'present' : 'open-status'}">${q.status}</span></td><td><button class="action" onclick="viewTicketFullDetails('${q.id}')">Details</button></td></tr>`).join("") : `<tr><td colspan="6" style="text-align:center;padding:12px;color:var(--muted)">No tickets in queue.</td></tr>`; }
-function viewTicketFullDetails(id) { const q = supportQueries.find(x => x.id === id); if (!q) return; document.getElementById("universalModalContent").innerHTML = `<h3>Ticket #${q.id}</h3><p><b>Subject:</b> ${escapeHtml(q.subject)}</p><p><b>Details:</b> ${escapeHtml(q.details)}</p><p><b>Status:</b> ${q.status}</p><p><b>Resolution:</b> ${escapeHtml(q.response || 'Pending')}</p><button class="btn btn-blue" onclick="closeUniversalModal()">Close</button>`; document.getElementById("universalModal").classList.remove("hidden"); }
+function approveSinglePayslip(empId) {
+  const month = document.getElementById("payrollMonthSelect")?.value || "December 2026";
+  setPayslipRecord(currentOrgId, month, empId, "Approved");
+  renderPayslips();
+  showToast(`Payslip approved for ${empId} (${month}) by ${currentUserRole.toUpperCase()}!`);
+}
 
-function renderSuperRetentionsView() { const t = document.getElementById("superRetentionsTableRows"); if (!t) return; t.innerHTML = deletionAudits.map(item => `<tr><td><b>${item.id}</b></td><td>${item.sector} (${item.orgId})</td><td><b>${escapeHtml(item.empName)}</b></td><td>${escapeHtml(item.initiatedBy)}</td><td>${escapeHtml(item.adminReason)}</td><td><span class="status late">${item.status}</span></td><td><button class="action action-danger" onclick="openConfirmDeletionModal('${item.id}')">Review</button></td></tr>`).join(""); }
-function openConfirmDeletionModal(id) { const item = deletionAudits.find(a => a.id === id); if (!item) return; document.getElementById("universalModalContent").innerHTML = `<h3>Confirm Purge: ${item.empName}</h3><textarea id="superDeletionConfirmReason" rows="3" placeholder="Mandatory clearance reason..."></textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="rejectAndRestoreEmployee('${id}')">Reject</button><button class="btn btn-purple" style="background:#dc2626" onclick="saveConfirmedDeletion('${id}')">Purge Permanently</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
-function saveConfirmedDeletion(id) { const r = (document.getElementById("superDeletionConfirmReason")?.value || "").trim(); if (!r) return showToast("Reason required!"); const i = deletionAudits.find(a => a.id === id); if (i) { i.status = "Confirmed & Purged"; i.superReason = r; } closeUniversalModal(); renderSuperRetentionsView(); showToast("Deletion confirmed."); }
-function rejectAndRestoreEmployee(id) { const i = deletionAudits.find(a => a.id === id); if (i) i.status = "Rejected / Restored"; closeUniversalModal(); renderSuperRetentionsView(); showToast("Employee restored."); }
+function generateAllPayslips() {
+  const month = document.getElementById("payrollMonthSelect")?.value || "December 2026";
+  const list = organizations[currentOrgId]?.employees || [];
+  list.forEach(e => {
+    if (getPayslipRecord(currentOrgId, month, e.id) === "Not Generated") {
+      setPayslipRecord(currentOrgId, month, e.id, "Generated");
+    }
+  });
+  renderPayslips();
+  showToast(`Generated all payslips for ${month}!`);
+}
 
-function initiateAdminEmployeeDeletion(empId) { const emp = organizations[currentOrgId].employees.find(e => e.id === empId); if (!emp) return; document.getElementById("universalModalContent").innerHTML = `<h3>Delete ${escapeHtml(emp.name)}</h3><label>Reason *</label><textarea id="adminDeleteReasonInput" rows="3"></textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-purple" style="background:#dc2626" onclick="submitAdminEmployeeDeletionRequest('${emp.id}')">Submit Request</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
-function submitAdminEmployeeDeletionRequest(empId) { const org = organizations[currentOrgId]; const emp = org.employees.find(e => e.id === empId); const r = (document.getElementById("adminDeleteReasonInput")?.value || "").trim(); if (!r) return showToast("Reason required!"); deletionAudits.unshift({ id: `DEL-${Math.floor(1000 + Math.random() * 9000)}`, orgId: org.orgId, sector: org.sector, empId: emp.id, empName: emp.name, dept: emp.dept, role: emp.role, initiatedBy: org.adminUser, initiatedDate: new Date().toLocaleString(), adminReason: r, status: "Pending Confirmation", superReason: "", resolvedDate: "" }); closeUniversalModal(); showToast("Deletion request sent to Super Admin!"); }
+function approveAllPayslips() {
+  const month = document.getElementById("payrollMonthSelect")?.value || "December 2026";
+  const list = organizations[currentOrgId]?.employees || [];
+  list.forEach(e => setPayslipRecord(currentOrgId, month, e.id, "Approved"));
+  renderPayslips();
+  showToast(`All payslips for ${month} approved by ${currentUserRole.toUpperCase()}!`);
+}
 
-function renderWorkAssignments() { const t = document.getElementById("workAssignmentsTableRows"); if (!t) return; const list = organizations[currentOrgId]?.tasks || []; t.innerHTML = list.map(k => `<tr><td><b>${escapeHtml(k.title)}</b><br><small>${k.id}</small></td><td>${escapeHtml(k.zone)}</td><td><b>${escapeHtml(k.assignee)}</b></td><td>${k.priority}</td><td>${k.progress}%</td><td><span class="status in-progress">${k.status}</span></td><td><button class="action" onclick="openAssignTaskModal('${escapeJsString(k.assignee)}')">Reassign</button></td></tr>`).join(""); }
-function openAssignTaskModal(pre) { const emps = organizations[currentOrgId].employees || []; document.getElementById("universalModalContent").innerHTML = `<h3>Assign Work Order</h3><label>Title *</label><input id="assignTaskTitle"><label>Assignee</label><select id="assignTaskAssignee">${emps.map(e => `<option value="${e.name}" ${pre === e.name ? 'selected' : ''}>${e.name}</option>`).join("")}</select><label>Zone</label><input id="assignTaskZone" value="Main Wing"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-blue" onclick="saveDispatchedWorkOrder()">Dispatch 🚀</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
-function saveDispatchedWorkOrder() { const org = organizations[currentOrgId]; const title = (document.getElementById("assignTaskTitle")?.value || "").trim(); if (!title) return showToast("Title required!"); org.tasks.unshift({ id: `TSK-${Math.floor(10 + Math.random() * 90)}`, title, zone: document.getElementById("assignTaskZone").value, assignee: document.getElementById("assignTaskAssignee").value, priority: "Medium", progress: 20, status: "In Progress" }); closeUniversalModal(); renderWorkAssignments(); showToast("Task assigned!"); }
-
-function openAddShiftModal() { document.getElementById("universalModalContent").innerHTML = `<h3>Add Shift</h3><label>Shift Name *</label><input id="newShiftName"><label>Start</label><input type="time" id="newShiftStart" value="08:00"><label>End</label><input type="time" id="newShiftEnd" value="16:30"><label>Required Staff</label><input type="number" id="newShiftRequired" value="25"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-blue" onclick="saveNewShift()">Save</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
-function saveNewShift() { const n = (document.getElementById("newShiftName")?.value || "").trim(); if (!n) return showToast("Enter name!"); organizations[currentOrgId].shifts.unshift({ name: n, hours: `${document.getElementById("newShiftStart").value} - ${document.getElementById("newShiftEnd").value}`, required: Number(document.getElementById("newShiftRequired").value), allocated: Number(document.getElementById("newShiftRequired").value), status: "Optimal" }); closeUniversalModal(); renderShiftsRoster(); showToast("Shift added!"); }
-function deleteShift(idx) { organizations[currentOrgId].shifts.splice(idx, 1); renderShiftsRoster(); showToast("Shift removed."); }
-function renderShiftsRoster() { const t = document.getElementById("shiftsRosterTableRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId]?.shifts || []).map((s, idx) => `<tr><td><b>${escapeHtml(s.name)}</b></td><td>${escapeHtml(s.hours)}</td><td>${s.required}</td><td>${s.allocated}</td><td><span class="status optimal">${s.status}</span></td><td><button class="action action-danger" onclick="deleteShift(${idx})">Delete</button></td></tr>`).join(""); }
-
-function openRaiseWorkloadRequestModal() { document.getElementById("universalModalContent").innerHTML = `<h3>Report Full Workload</h3><textarea id="empLoadExplanation" rows="3" placeholder="Explain bottleneck..."></textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-amber" onclick="submitEmployeeWorkloadRequest()">Send Alert</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
-function submitEmployeeWorkloadRequest() { const org = organizations[currentOrgId]; const emp = org.employees.find(e => e.id === currentEmployeeId) || org.employees[0]; org.workloadRequests.unshift({ id: `WLD-${Math.floor(100 + Math.random() * 900)}`, empId: emp.id, empName: emp.name, severity: "100% Full Load", tasks: "Active Queue", explanation: document.getElementById("empLoadExplanation").value, timestamp: "Just now", status: "Pending Action" }); closeUniversalModal(); renderEmployeeTasksView(); showToast("Alert sent!"); }
-function renderAdminWorkloadAlerts() { const p = document.getElementById("adminWorkloadAlertPanel"), t = document.getElementById("adminWorkloadInquiriesRows"); const reqs = organizations[currentOrgId]?.workloadRequests || []; if (!p || !t) return; p.style.display = reqs.length ? "block" : "none"; t.innerHTML = reqs.map(r => `<tr><td><b>${r.empName}</b></td><td><span class="status absent">${r.severity}</span></td><td>${escapeHtml(r.explanation)}</td><td>Reallocate</td><td>${r.timestamp}</td><td><button class="action action-primary" onclick="this.parentElement.innerHTML='✓ Resolved'">Relieve</button></td></tr>`).join(""); }
-
-function openAddEmployeeModal() {
+function exportPayslipsCSV() {
+  const month = document.getElementById("payrollMonthSelect")?.value || "December 2026";
   const org = organizations[currentOrgId];
-  const isHr = currentUserRole === "hr";
-  const depts = org?.departments || ["Operations", "Administration"];
+  const list = org?.employees || [];
+  const headers = ["Org ID", "Month", "Employee ID", "Name", "Role", "Department", "Attended Days", "Total Days", "Monthly Base (INR)", "Calculated Net Salary (INR)", "Payslip Status"];
+  const rows = list.map(e => {
+    const c = calculateAttendanceSalary(e);
+    const status = getPayslipRecord(currentOrgId, month, e.id);
+    return [
+      org.orgId,
+      month,
+      e.id,
+      `"${e.name}"`,
+      `"${e.role}"`,
+      `"${e.dept}"`,
+      e.attendedDays,
+      e.totalDays,
+      e.basePay,
+      c.netSalary,
+      status
+    ].join(",");
+  });
+  const csv = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${org.orgId}_Salary_${month.replace(/\s+/g, "_")}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`Exported ${month} salary CSV!`);
+}
+
+function viewDetailedPayslip(empId) {
+  const org = organizations[currentOrgId];
+  const month = document.getElementById("payrollMonthSelect")?.value || "December 2026";
+  const emp = org.employees.find(e => e.id === empId) || org.employees[0];
+  const c = calculateAttendanceSalary(emp);
+  const status = getPayslipRecord(currentOrgId, month, emp.id);
+
+  // Itemized Earnings Breakdown
+  const totalDays = emp.totalDays || 26;
+  const attendedDays = typeof emp.attendedDays === 'number' ? emp.attendedDays : 24;
+  const absentDays = Math.max(0, totalDays - attendedDays);
+  const basicComponent = Math.round(emp.basePay * 0.50);
+  const hraComponent = Math.round(emp.basePay * 0.25);
+  const specialAllowance = Math.max(0, emp.basePay - basicComponent - hraComponent);
+  const overtimePay = emp.otPay || 0;
+  const grossMonthlyEarnings = emp.basePay + overtimePay;
+
+  // Itemized Deductions Breakdown
+  const lopDeduction = Math.round(c.perDay * absentDays);
+  const totalStaticDeductions = emp.deductions || 0;
+  const pfDeduction = Math.round(totalStaticDeductions * 0.45);
+  const professionalTax = totalStaticDeductions > 0 ? Math.min(200, Math.round(totalStaticDeductions * 0.1)) : 0;
+  const tdsTax = Math.max(0, totalStaticDeductions - pfDeduction - professionalTax);
+  const totalDeductions = lopDeduction + pfDeduction + professionalTax + tdsTax;
+
   document.getElementById("universalModalContent").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h3>${isHr ? "📨 Request to Add Employee (HR)" : "➕ Enroll New Employee"}</h3>
+      <h3>Detailed Salary Slip — ${escapeHtml(emp.name)} (${month})</h3>
       <button class="action" onclick="closeUniversalModal()">✕</button>
     </div>
-    ${isHr ? `<div style="background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:10px 12px;border-radius:10px;font-size:11.5px;margin-bottom:10px">ℹ️ Submitting this form will send a request to the <b>Sector Admin</b>. The employee will be added once Admin accepts it.</div>` : ""}
-    <label>Full Name *</label>
-    <input id="addEmpName" placeholder="e.g. Dr. Kavya Nair">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div>
-        <label>Employee ID *</label>
-        <input id="addEmpId" placeholder="e.g. E-1095">
+    <div class="payslip-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b1730;padding-bottom:10px;margin-bottom:12px">
+        <div>
+          <b style="font-size:15px;color:#0b1730">${escapeHtml(org.name)}</b>
+          <div style="font-size:11px;color:var(--muted)">Sector: ${escapeHtml(org.sector)} • Org ID: ${org.orgId} • Pay Period: ${month}</div>
+        </div>
+        <span class="status ${status === 'Approved' ? 'present' : (status === 'Generated' ? 'late' : 'open-status')}">${status}</span>
       </div>
-      <div>
-        <label>Password *</label>
-        <input id="addEmpPass" value="password123">
+
+      <div class="payslip-meta-grid">
+        <div>Employee Name: <b>${escapeHtml(emp.name)}</b></div>
+        <div>Employee ID: <b>${emp.id}</b></div>
+        <div>Department: <b>${escapeHtml(emp.dept)}</b></div>
+        <div>Designation: <b>${escapeHtml(emp.role)}</b></div>
+        <div>Working Days: <b>${totalDays} Days</b></div>
+        <div>Attended / Absent: <b style="color:var(--blue)">${attendedDays} Present</b> / <b style="color:#dc2626">${absentDays} Absent</b></div>
       </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div>
-        <label>Position / Role *</label>
-        <select id="addEmpPosition" onchange="const c=document.getElementById('addEmpCustomPosition'); c.style.display=this.value==='Other'?'block':'none'">
-          <option value="Doctor / Specialist">Doctor / Specialist</option>
-          <option value="Nurse / Clinical Staff">Nurse / Clinical Staff</option>
-          <option value="Ground Staff / Support">Ground Staff / Support</option>
-          <option value="HR Executive">HR Executive</option>
-          <option value="Supervisor / Team Lead">Supervisor / Team Lead</option>
-          <option value="Operations Specialist">Operations Specialist</option>
-          <option value="Technician / Engineer">Technician / Engineer</option>
-          <option value="Other">Other (Custom Position)</option>
-        </select>
-        <input id="addEmpCustomPosition" placeholder="Enter custom position..." style="display:none;margin-top:6px">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0">
+        <div style="border:1px solid #cbd5e1;border-radius:8px;overflow:hidden">
+          <div style="background:#f0fdf4;color:#166534;font-weight:700;padding:8px 10px;border-bottom:1px solid #bbf7d0;font-size:11.5px">EARNINGS</div>
+          <table class="table" style="font-size:11.5px">
+            <tr><td>Basic Salary (50%)</td><td style="text-align:right"><b>₹ ${basicComponent.toLocaleString('en-IN')}</b></td></tr>
+            <tr><td>House Rent Allowance (25%)</td><td style="text-align:right"><b>₹ ${hraComponent.toLocaleString('en-IN')}</b></td></tr>
+            <tr><td>Special Allowance (25%)</td><td style="text-align:right"><b>₹ ${specialAllowance.toLocaleString('en-IN')}</b></td></tr>
+            <tr><td>Overtime Pay</td><td style="text-align:right"><b>₹ ${overtimePay.toLocaleString('en-IN')}</b></td></tr>
+            <tr style="background:#f8fafc"><td><b>Gross Earnings</b></td><td style="text-align:right"><b style="color:#16803d">₹ ${grossMonthlyEarnings.toLocaleString('en-IN')}</b></td></tr>
+          </table>
+        </div>
+
+        <div style="border:1px solid #cbd5e1;border-radius:8px;overflow:hidden">
+          <div style="background:#fff1f2;color:#991b1b;font-weight:700;padding:8px 10px;border-bottom:1px solid #fecdd3;font-size:11.5px">DEDUCTIONS</div>
+          <table class="table" style="font-size:11.5px">
+            <tr><td>Loss of Pay (${absentDays} absent day${absentDays === 1 ? '' : 's'})</td><td style="text-align:right"><b style="color:#b91c1c">₹ ${lopDeduction.toLocaleString('en-IN')}</b></td></tr>
+            <tr><td>Provident Fund (PF)</td><td style="text-align:right"><b>₹ ${pfDeduction.toLocaleString('en-IN')}</b></td></tr>
+            <tr><td>Professional Tax (PT)</td><td style="text-align:right"><b>₹ ${professionalTax.toLocaleString('en-IN')}</b></td></tr>
+            <tr><td>TDS / Income Tax</td><td style="text-align:right"><b>₹ ${tdsTax.toLocaleString('en-IN')}</b></td></tr>
+            <tr style="background:#f8fafc"><td><b>Total Deductions</b></td><td style="text-align:right"><b style="color:#b91c1c">₹ ${totalDeductions.toLocaleString('en-IN')}</b></td></tr>
+          </table>
+        </div>
       </div>
-      <div>
-        <label>Department</label>
-        <select id="addEmpDept">
-          ${depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("")}
-        </select>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#0b1730;color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:12px">
+        <div>
+          <div style="font-size:10.5px;opacity:0.8;text-transform:uppercase;letter-spacing:0.05em">Net Payable Salary (Take-Home)</div>
+          <div style="font-size:11px;color:#93c5fd">Gross ₹ ${grossMonthlyEarnings.toLocaleString('en-IN')} − Deductions ₹ ${totalDeductions.toLocaleString('en-IN')}</div>
+        </div>
+        <div style="font-size:20px;font-weight:800;color:#4ade80">₹ ${c.netSalary.toLocaleString('en-IN')}</div>
       </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div>
-        <label>Assigned Shift</label>
-        <select id="addEmpShift">
-          ${(org?.shifts || [{ name: "Morning A", hours: "08:00 - 16:30" }]).map(s => `<option value="${escapeHtml(s.name + ' (' + s.hours + ')')}">${escapeHtml(s.name)} (${escapeHtml(s.hours)})</option>`).join("")}
-        </select>
+
+      <div style="font-size:10.5px;color:var(--muted);text-align:center;margin-bottom:12px">
+        Per-Day Rate: ₹ ${c.perDay.toLocaleString('en-IN')} • Formula: (Monthly Base ÷ Total Days) × Attended Days + Overtime − Deductions. This is a computer-generated payslip.
       </div>
-      <div>
-        <label>Base Pay (₹)</label>
-        <input type="number" id="addEmpBasePay" value="70000">
-      </div>
-    </div>
-    ${isHr ? `<label>Reason / Description for Admin *</label><textarea id="addEmpHrDesc" rows="2" placeholder="Explain why this employee is being added..."></textarea>` : ""}
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
-      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Cancel</button>
-      <button class="btn ${isHr ? 'btn-amber' : 'btn-blue'}" onclick="saveNewEmployeeWithCredentials()">${isHr ? "Send Add Request to Admin 🚀" : "Save Employee ✓"}</button>
+      <button class="btn btn-blue" style="width:100%" onclick="window.print()">🖨 Print / Save as PDF</button>
     </div>`;
   document.getElementById("universalModal").classList.remove("hidden");
 }
-
-function saveNewEmployeeWithCredentials() {
+function renderEmployeePayslipsView() {
+  const t = document.getElementById("empPayslipSummaryRows");
+  if (!t) return;
   const org = organizations[currentOrgId];
-  const name = document.getElementById("addEmpName").value.trim();
-  const id = document.getElementById("addEmpId").value.trim().toUpperCase();
-  const password = document.getElementById("addEmpPass").value.trim() || "password123";
-  const posSel = document.getElementById("addEmpPosition")?.value || "Specialist";
-  const customPos = (document.getElementById("addEmpCustomPosition")?.value || "").trim();
-  const role = posSel === "Other" ? (customPos || "Staff") : posSel;
-  const dept = document.getElementById("addEmpDept")?.value || (org.departments[0] || "Operations");
-  const shift = document.getElementById("addEmpShift")?.value || "Morning A (08:00 - 16:30)";
-  const basePay = Number(document.getElementById("addEmpBasePay")?.value) || 70000;
+  const emp = org.employees.find(e => e.id === currentEmployeeId) || org.employees[0];
+  const c = calculateAttendanceSalary(emp);
+  const totalDays = emp.totalDays || 26;
+  const attendedDays = typeof emp.attendedDays === 'number' ? emp.attendedDays : 24;
+  const absentDays = Math.max(0, totalDays - attendedDays);
+  const lopDeduction = Math.round(c.perDay * absentDays);
+  const basicComponent = Math.round(emp.basePay * 0.50);
+  const hraComponent = Math.round(emp.basePay * 0.25);
+  const specialAllowance = Math.max(0, emp.basePay - basicComponent - hraComponent);
+  const overtimePay = emp.otPay || 0;
+  const totalStaticDeductions = emp.deductions || 0;
+  const pfDeduction = Math.round(totalStaticDeductions * 0.45);
+  const professionalTax = totalStaticDeductions > 0 ? Math.min(200, Math.round(totalStaticDeductions * 0.1)) : 0;
+  const tdsTax = Math.max(0, totalStaticDeductions - pfDeduction - professionalTax);
+  const totalDeductions = lopDeduction + pfDeduction + professionalTax + tdsTax;
 
-  if (!name || !id) return showToast("Fill name & ID!");
+  t.innerHTML = `<tr><td><b>December 2026</b></td><td>${attendedDays} / ${totalDays}</td><td>₹ ${emp.basePay.toLocaleString('en-IN')}</td><td><b style="color:var(--green)">₹ ${c.netSalary.toLocaleString('en-IN')}</b></td><td><span class="status present">Paid</span></td><td><button class="action action-primary" onclick="viewDetailedPayslip('${emp.id}')">View & Print</button></td></tr>`;
 
-  const empPayload = {
-    id, name, dept, role, shift,
-    login: "08:45", logout: "—", task: "Duties", status: "Present",
-    basePay, attendedDays: 24, totalDays: 26, otPay: 0, deductions: 5000,
-    password, casualLeaves: 6, sickLeaves: 4, privilegeLeaves: 12
-  };
-
-  if (currentUserRole === "hr") {
-    const desc = (document.getElementById("addEmpHrDesc")?.value || "").trim();
-    if (!desc) return showToast("Please add a description for the Admin!");
-    hrRequests.unshift({
-      id: `HRQ-${Math.floor(100 + Math.random() * 900)}`,
-      orgId: currentOrgId,
-      type: "Add Employee Request",
-      submittedBy: `HR (${currentOrgId})`,
-      description: `Request to add ${name} (${id}) as ${role} in ${dept}. Note: ${desc}`,
-      status: "Pending",
-      adminRemarks: "",
-      actionType: "ADD_EMPLOYEE",
-      payload: empPayload
-    });
-    closeUniversalModal();
-    renderHrRequestsView();
-    showToast(`Add employee request for ${name} sent to Admin!`);
-    return;
+  const inlineBox = document.getElementById("empInlinePayslipContainer");
+  if (inlineBox) {
+    inlineBox.innerHTML = `
+      <div class="payslip-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b1730;padding-bottom:8px;margin-bottom:10px">
+          <div><b>${escapeHtml(org.name)}</b><div style="font-size:11px;color:var(--muted)">Org ID: ${org.orgId} • ${escapeHtml(emp.name)} (${emp.id})</div></div>
+          <span class="status present">ATTENDANCE & DEDUCTION BREAKDOWN</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+          <div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#f0fdf4">
+            <b style="color:#166534;font-size:11px">EARNINGS</b>
+            <div style="font-size:11.5px;margin-top:6px;line-height:1.7">
+              <div>Basic (50%): <b>₹ ${basicComponent.toLocaleString('en-IN')}</b></div>
+              <div>HRA (25%): <b>₹ ${hraComponent.toLocaleString('en-IN')}</b></div>
+              <div>Special Allowance: <b>₹ ${specialAllowance.toLocaleString('en-IN')}</b></div>
+              <div>Overtime: <b>₹ ${overtimePay.toLocaleString('en-IN')}</b></div>
+            </div>
+          </div>
+          <div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#fff1f2">
+            <b style="color:#991b1b;font-size:11px">DEDUCTIONS</b>
+            <div style="font-size:11.5px;margin-top:6px;line-height:1.7">
+              <div>Loss of Pay (${absentDays}d): <b>₹ ${lopDeduction.toLocaleString('en-IN')}</b></div>
+              <div>PF: <b>₹ ${pfDeduction.toLocaleString('en-IN')}</b></div>
+              <div>Prof. Tax: <b>₹ ${professionalTax.toLocaleString('en-IN')}</b></div>
+              <div>TDS / Tax: <b>₹ ${tdsTax.toLocaleString('en-IN')}</b></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #cbd5e1">
+          <span>Total Deductions: <b style="color:#b91c1c">₹ ${totalDeductions.toLocaleString('en-IN')}</b></span>
+          <span>Net Take-Home: <b style="color:#16803d;font-size:15px">₹ ${c.netSalary.toLocaleString('en-IN')}</b></span>
+        </div>
+      </div>
+    `;
   }
-
-  org.employees.unshift(empPayload);
-  org.totalStaff = (org.totalStaff || 0) + 1;
-  org.present = (org.present || 0) + 1;
-  closeUniversalModal();
-  renderAllSectorAdminViews();
-  showToast(`Added ${name} as ${role}!`);
 }
 
 function renderEmployeeDirectory() { const t = document.getElementById("employeeDirectoryRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId]?.employees || []).map(e => { const c = calculateAttendanceSalary(e); return `<tr><td><b>${e.id}</b></td><td><b>${escapeHtml(e.name)}</b></td><td>${escapeHtml(e.dept)}</td><td>${escapeHtml(e.role)}</td><td>${escapeHtml(e.shift)}</td><td><code>${escapeHtml(e.password)}</code></td><td>${e.attendedDays} / ${e.totalDays}</td><td>₹ ${e.basePay.toLocaleString('en-IN')} / ₹ ${c.perDay}</td><td><b style="color:var(--green)">₹ ${c.netSalary.toLocaleString('en-IN')}</b></td><td><button class="action action-danger" onclick="initiateAdminEmployeeDeletion('${e.id}')">Delete</button></td></tr>`; }).join(""); }
+
+function renderSuperFleet() {
+  const container = document.getElementById("superFleetSectorCards");
+  if (!container) return;
+  container.innerHTML = Object.keys(organizations).map(orgId => {
+    const o = organizations[orgId];
+    return `
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:24px">${o.icon || '🏢'}</span>
+          <span style="font-family:monospace;font-size:11px;font-weight:800;background:#fff;border:1px solid #cbd5e1;padding:2px 8px;border-radius:4px;color:var(--purple)">${o.orgId}</span>
+        </div>
+        <b style="font-size:14px;color:var(--navy)">${escapeHtml(o.sector)}</b>
+        <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:10px">${escapeHtml(o.name)}</div>
+        <button class="action action-purple" style="margin-top:10px;width:100%" onclick="enterOrgAsAdmin('${o.orgId}')">Login as Admin →</button>
+      </div>
+    `;
+  }).join("");
+
+  let totalStaff = 0, totalPresent = 0;
+  Object.values(organizations).forEach(o => {
+    totalStaff += o.totalStaff || 0;
+    totalPresent += o.present || 0;
+  });
+  if (document.getElementById("kSuperOrgs")) document.getElementById("kSuperOrgs").textContent = Object.keys(organizations).length;
+  if (document.getElementById("kSuperSectorsNote")) document.getElementById("kSuperSectorsNote").textContent = `Across ${getSectorCategories().length} Sectors`;
+  if (document.getElementById("kSuperStaff")) document.getElementById("kSuperStaff").textContent = totalStaff.toLocaleString();
+  if (document.getElementById("kSuperPresent")) document.getElementById("kSuperPresent").textContent = totalPresent.toLocaleString();
+}
+
+function renderSuperSectorsView() {
+  const tbody = document.getElementById("superSectorTableRows");
+  if (!tbody) return;
+  const orgKeys = Object.keys(organizations);
+  tbody.innerHTML = orgKeys.length ? orgKeys.map(orgId => {
+    const o = organizations[orgId];
+    return `
+      <tr>
+        <td><b>${o.icon || '🏢'} ${escapeHtml(o.sector)}</b></td>
+        <td><b style="font-family:monospace;color:var(--purple)">${escapeHtml(o.orgId)}</b></td>
+        <td>${escapeHtml(o.name)}</td>
+        <td><b>${escapeHtml(o.adminUser)}</b></td>
+        <td>${o.totalStaff || (o.employees ? o.employees.length : 0)} Personnel</td>
+        <td><button class="action action-purple" onclick="enterOrgAsAdmin('${o.orgId}')">Login as Admin →</button></td>
+      </tr>
+    `;
+  }).join("") : `<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--muted)">No registered enterprise sectors available.</td></tr>`;
+  const countBadge = document.getElementById("superSectorCountBadge");
+  if (countBadge) countBadge.textContent = `${orgKeys.length} Orgs`;
+}
+
+function enterOrgAsAdmin(orgId) {
+  currentOrgId = orgId;
+  currentUserRole = "admin";
+  applyRoleNav();
+  switchTab("dashboard");
+  initSectorBotSession();
+  showToast(`Switched into ${organizations[orgId].sector} (${orgId}) as Admin`);
+}
+
+function renderSuperQueriesView() {
+  const tbody = document.getElementById("superQueriesTableRows");
+  const badge = document.getElementById("superQueryBadge");
+  if (!tbody) return;
+  const superTickets = supportQueries.filter(q => q.target === "Super Admin" || q.status === "Transferred to Super Admin");
+  if (badge) {
+    const openCount = superTickets.filter(q => q.status !== "Resolved").length;
+    badge.textContent = `${openCount} New`;
+    badge.className = openCount > 0 ? "status late" : "status present";
+  }
+  tbody.innerHTML = superTickets.length ? superTickets.map(q => `
+    <tr>
+      <td><b>${q.id}</b></td>
+      <td><b>${escapeHtml(q.sector)}</b><br><small style="color:var(--muted)">${q.orgId}</small></td>
+      <td>${escapeHtml(q.submitter)}</td>
+      <td><span class="pill-purple" style="font-size:9.5px">${escapeHtml(q.target)}</span></td>
+      <td style="max-width:260px"><b>${escapeHtml(q.subject)}</b><div style="font-size:11px;color:var(--muted);margin-top:2px">${escapeHtml(q.details)}</div></td>
+      <td><span class="status" style="${q.priority === 'High' ? 'background:#fee2e2;color:#b91c1c' : ''}">${q.priority}</span></td>
+      <td><span class="status ${q.status === 'Resolved' ? 'present' : 'open-status'}">${q.status}</span></td>
+      <td><button class="action action-purple" onclick="showToast('Reviewing ticket ${q.id}')">Rectify & Review</button></td>
+    </tr>
+  `).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px">No escalated tickets in the Super Admin queue.</td></tr>`;
+}
+
+function renderSuperRetentionsView() {
+  const tbody = document.getElementById("superRetentionsTableRows");
+  const countBadge = document.getElementById("superDeletionBadge");
+  const pendingTag = document.getElementById("superPendingDeletionCountTag");
+  const pendingCount = deletionAudits.filter(a => a.status === "Pending Confirmation").length;
+  if (countBadge) {
+    countBadge.textContent = `${pendingCount} Alert${pendingCount === 1 ? '' : 's'}`;
+    countBadge.className = pendingCount > 0 ? "status absent" : "status present";
+  }
+  if (pendingTag) pendingTag.textContent = `${pendingCount} Deletion Request${pendingCount === 1 ? '' : 's'} Pending`;
+  if (!tbody) return;
+  tbody.innerHTML = deletionAudits.length ? deletionAudits.map(item => `
+    <tr>
+      <td><b style="font-family:monospace">${item.id}</b></td>
+      <td><b>${escapeHtml(item.sector)}</b><br><small style="color:var(--muted)">${item.orgId}</small></td>
+      <td><b>${escapeHtml(item.empName)}</b><br><small style="color:var(--muted)">${item.empId} (${escapeHtml(item.dept)})</small></td>
+      <td><b>${escapeHtml(item.initiatedBy)}</b></td>
+      <td><small>${item.initiatedDate}</small><div style="font-size:11px;color:#991b1b;font-weight:600">${escapeHtml(item.adminReason)}</div></td>
+      <td><span class="status ${item.status === 'Confirmed & Purged' ? 'absent' : (item.status === 'Rejected / Restored' ? 'present' : 'late')}">${item.status}</span></td>
+      <td><button class="action action-danger" onclick="showToast('Audit ${item.id} selected')">Review</button></td>
+    </tr>
+  `).join("") : `<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">No deletion requests logged in retention audit.</td></tr>`;
+}
+
 function openProvisionSectorModal() { document.getElementById("universalModalContent").innerHTML = `<h3>Add New Sector</h3><label>Sector Name *</label><input id="provSectorName"><label>Org ID *</label><input id="provSectorOrgId"><label>Facility Name *</label><input id="provSectorOrgName"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-purple" onclick="saveProvisionedSector()">Create 🚀</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
 function saveProvisionedSector() { const name = document.getElementById("provSectorName").value.trim(), id = document.getElementById("provSectorOrgId").value.trim().toUpperCase(); if (!name || !id) return showToast("Fill fields!"); sectorMeta[name] = { icon: "🏢", defaultDepts: ["Operations"] }; organizations[id] = { orgId: id, sector: name, name: document.getElementById("provSectorOrgName").value || name, adminUser: "admin", adminPass: "admin123", icon: "🏢", totalStaff: 20, present: 18, working: 16, late: 2, absent: 2, departments: ["Operations"], employees: [{ id: `${id}-01`, name: "Lead Officer", dept: "Operations", role: "Lead", shift: "09:00 - 17:00", login: "08:55", logout: "—", status: "Present", basePay: 75000, attendedDays: 24, totalDays: 26, otPay: 0, deductions: 6000, password: "password123" }], tasks: [], shifts: [{ name: "General", hours: "09:00 - 17:00", required: 20, allocated: 20, status: "Optimal" }], leaveRequests: [], resignations: [], workloadRequests: [], chats: {} }; closeUniversalModal(); renderLandingSectors(); populateSectorDropdown(); renderSuperFleet(); renderSuperSectorsView(); showToast(`Sector "${name}" created!`); }
 
 function renderAttendanceLogs() { const t = document.getElementById("attendanceLogsRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId]?.employees || []).map(e => `<tr><td><b>${e.name} (${e.id})</b></td><td>Main Perimeter</td><td>${e.login}</td><td>${e.logout}</td><td>${e.attendedDays} / ${e.totalDays}</td><td><span class="status ${e.status.toLowerCase()}">${e.status}</span></td></tr>`).join(""); }
 function renderReportsView() { const t = document.getElementById("reportsDepartmentTableRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId]?.departments || []).map(d => `<tr><td><b>${d}</b></td><td>18</td><td><b style="color:var(--green)">95.4%</b></td><td><span class="status present">Certified</span></td></tr>`).join(""); }
-function renderPayslips() { const t = document.getElementById("payslipsTableRows"); if (!t) return; t.innerHTML = (organizations[currentOrgId]?.employees || []).map(e => { const c = calculateAttendanceSalary(e); return `<tr><td><b>${e.name} (${e.id})</b></td><td>${e.role}</td><td>${e.attendedDays} / ${e.totalDays}</td><td>₹ ${e.basePay.toLocaleString('en-IN')}</td><td><b style="color:var(--green)">₹ ${c.netSalary.toLocaleString('en-IN')}</b></td><td><button class="action action-primary" onclick="viewDetailedPayslip('${e.id}')">View</button></td></tr>`; }).join(""); }
-function viewDetailedPayslip(empId) { const org = organizations[currentOrgId]; const emp = org.employees.find(e => e.id === empId) || org.employees[0]; const c = calculateAttendanceSalary(emp); document.getElementById("universalModalContent").innerHTML = `<h3>Salary Voucher — ${emp.name}</h3><div class="payslip-sheet"><div class="payslip-meta-grid"><div>Employee: <b>${emp.name}</b></div><div>ID: <b>${emp.id}</b></div><div>Attended: <b>${emp.attendedDays} / ${emp.totalDays}</b></div><div>Net Salary: <b style="color:var(--green)">₹ ${c.netSalary.toLocaleString('en-IN')}</b></div></div><button class="btn btn-blue" style="width:100%" onclick="window.print()">🖨 Print PDF</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
+
+function renderDashEmployees() {
+  const tbody = document.getElementById("dashEmployeeRows");
+  if (!tbody) return;
+  const list = organizations[currentOrgId]?.employees || [];
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:16px;color:var(--muted)">No staff logged into active shift roster.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(e => {
+    const calc = calculateAttendanceSalary(e);
+    const attended = typeof e.attendedDays === 'number' ? e.attendedDays : 24;
+    return `
+      <tr>
+        <td><b>${e.id}</b><br><span style="color:var(--muted)">${escapeHtml(e.name)}</span></td>
+        <td>${escapeHtml(e.dept)}</td>
+        <td>${e.login || '08:45'}</td>
+        <td>${e.logout || '—'}</td>
+        <td><b style="color:var(--blue)">${attended} / ${e.totalDays || 26} Days</b></td>
+        <td><b style="color:var(--green)">₹ ${calc.netSalary.toLocaleString('en-IN')}</b></td>
+        <td><span class="status ${(e.status || 'present').toLowerCase()}">${e.status}</span></td>
+        <td><button class="action" onclick="viewDetailedPayslip('${e.id}')">View Salary</button></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderWorkAssignments() {
+  const tbody = document.getElementById("workAssignmentsTableRows");
+  if (!tbody) return;
+  const tasks = organizations[currentOrgId]?.tasks || [];
+  if (tasks.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:14px">No active assignments dispatched yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = tasks.map(t => `
+    <tr>
+      <td><b>${escapeHtml(t.title)}</b><br><small style="color:var(--muted);font-family:monospace">${t.id}</small></td>
+      <td>${escapeHtml(t.zone)}</td>
+      <td><b>${escapeHtml(t.assignee)}</b></td>
+      <td><span class="status" style="${t.priority === 'High' ? 'background:#fee2e2;color:#b91c1c' : ''}">${t.priority}</span></td>
+      <td>${t.progress}%</td>
+      <td><span class="status in-progress">${t.status}</span></td>
+      <td><button class="action" onclick="showToast('Task ${t.id} selected')">View</button></td>
+    </tr>
+  `).join("");
+}
+
+function renderShiftsRoster() {
+  const tbody = document.getElementById("shiftsRosterTableRows");
+  if (!tbody) return;
+  const shifts = organizations[currentOrgId]?.shifts || [];
+  if (shifts.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:14px">No shifts configured.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = shifts.map((s, idx) => `
+    <tr>
+      <td><b>${escapeHtml(s.name)}</b></td>
+      <td>${escapeHtml(s.hours)}</td>
+      <td>${s.required} Personnel</td>
+      <td>${s.allocated} Assigned</td>
+      <td><span class="status ${s.status === 'Understaffed' ? 'absent' : (s.status === 'Adequate' ? 'late' : 'optimal')}">${s.status}</span></td>
+      <td><button class="action action-primary" onclick="showToast('Shift ${escapeHtml(s.name)} active')">Manage</button></td>
+    </tr>
+  `).join("");
+}
+
+function renderAdminTicketsView() {
+  const tbody = document.getElementById("adminTicketsTableRows");
+  const badge = document.getElementById("adminTicketsBadge");
+  if (!tbody) return;
+  const orgTickets = supportQueries.filter(q => q.orgId === currentOrgId);
+  const unresolved = orgTickets.filter(q => q.status === "Open" && q.target === "Sector Admin").length;
+  if (badge) {
+    badge.style.display = unresolved > 0 ? "inline-block" : "none";
+    badge.textContent = `${unresolved} New`;
+  }
+  if (orgTickets.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">No tickets logged in this sector.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = orgTickets.map(q => `
+    <tr>
+      <td><b>${q.id}</b></td>
+      <td>${escapeHtml(q.submitter)}</td>
+      <td><b>${escapeHtml(q.subject)}</b></td>
+      <td><span class="pill" style="font-size:10px">${escapeHtml(q.target)}</span></td>
+      <td><span class="status" style="${q.priority === 'High' ? 'background:#fee2e2;color:#b91c1c' : ''}">${q.priority}</span></td>
+      <td><span class="status ${q.status === 'Resolved' ? 'present' : 'open-status'}">${q.status}</span></td>
+      <td><button class="action action-primary" onclick="showToast('Ticket ${q.id} opened')">Review</button></td>
+    </tr>
+  `).join("");
+}
+
+function renderChart() {
+  const ctx = document.getElementById("attendanceChart");
+  if (!ctx || typeof Chart === "undefined") return;
+  if (window.attChart) {
+    try { window.attChart.destroy(); } catch (e) {}
+  }
+  window.attChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: ["Day 1", "Day 5", "Day 10", "Day 15", "Day 20", "Day 24"],
+      datasets: [{
+        label: "Attendance %",
+        data: [91, 94, 90, 96, 93, 92],
+        borderColor: "#2563eb",
+        backgroundColor: "rgba(37, 99, 235, 0.08)",
+        borderWidth: 2,
+        tension: 0.35,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { min: 70, max: 100, ticks: { stepSize: 5 } } }
+    }
+  });
+}
 
 function renderAdminResignationsQueue() { const t = document.getElementById("adminResignationTableRows"); if (!t) return; const list = organizations[currentOrgId]?.resignations || []; t.innerHTML = list.length ? list.map(r => `<tr><td><b>${r.id}</b></td><td>${escapeHtml(r.empName)}</td><td>${r.submittedDate}</td><td>${r.noticeDays}d</td><td>${r.proposedLwd}</td><td>${escapeHtml(r.reason)}</td><td><span class="status late">${r.status}</span></td><td><button class="action action-primary" onclick="openReviewResignationModal('${r.id}')">Review</button></td></tr>`).join("") : `<tr><td colspan="8" style="text-align:center;padding:16px">No resignations</td></tr>`; }
 function openReviewResignationModal(id) { const r = organizations[currentOrgId].resignations.find(x => x.id === id); if (!r) return; document.getElementById("universalModalContent").innerHTML = `<h3>Review Resignation: ${r.empName}</h3><p>${escapeHtml(r.letter)}</p><textarea id="resignAdminRemarksInput" rows="3" placeholder="Remarks..."></textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" onclick="closeUniversalModal()">Cancel</button><button class="btn btn-purple" style="background:#dc2626" onclick="r.status='Accepted';closeUniversalModal();renderAdminResignationsQueue();showToast('Accepted')">Accept</button></div>`; document.getElementById("universalModal").classList.remove("hidden"); }
