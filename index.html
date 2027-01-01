@@ -3050,6 +3050,268 @@ function viewUploadedDocument(docId) {
 // SECTOR RECEPTION / OPERATIONS DESK & LIVE BILLING LEDGER
 // ==============================================================
 let sectorBills = [];
+let sectorDirectory = {
+  "HOSP-001": [
+    {
+      id: "PAT-1001", phone: "9876543210", name: "Suresh Babu", age: "34 / Male",
+      lastDoctor: "Dr. Ananya Rao", lastTests: "CBC, ECG", visits: 2, lastVisit: "2026-12-20",
+      history: [
+        { date: "2026-11-12", doctor: "Dr. Ananya Rao", purpose: "Chest pain & BP check", tests: "ECG, Lipid Profile", amount: 1400, payMode: "UPI" },
+        { date: "2026-12-20", doctor: "Dr. Ananya Rao", purpose: "Follow-up consultation", tests: "CBC, ECG", amount: 950, payMode: "Cash" }
+      ]
+    },
+    {
+      id: "PAT-1002", phone: "9123456789", name: "Lakshmi Devi", age: "52 / Female",
+      lastDoctor: "Dr. Dileep", lastTests: "X-Ray, Sugar", visits: 1, lastVisit: "2026-12-28",
+      history: [
+        { date: "2026-12-28", doctor: "Dr. Dileep", purpose: "Knee pain & diabetes check", tests: "X-Ray, Sugar", amount: 1100, payMode: "Card" }
+      ]
+    }
+  ],
+  "MFG-001": [
+    {
+      id: "CLT-2001", phone: "9988776655", name: "Deccan Motors Ltd", lastFrom: "Hyderabad", lastTo: "Pune", visits: 1, lastVisit: "2026-12-18",
+      history: [
+        { date: "2026-12-18", item: "Forged Crankshafts (50 pcs)", route: "Hyderabad → Pune (560 km)", purpose: "Scheduled OEM batch dispatch", amount: 42500, payMode: "UPI" }
+      ]
+    }
+  ],
+  "CON-001": [
+    {
+      id: "CLT-3001", phone: "9000112233", name: "Metro Infra Corp", lastFrom: "Karimnagar", lastTo: "Warangal", visits: 1, lastVisit: "2026-12-22",
+      history: [
+        { date: "2026-12-22", item: "Ready-Mix Concrete & Rebars", route: "Karimnagar → Warangal (75 km)", purpose: "Site Tower B foundation supply", amount: 28000, payMode: "Card" }
+      ]
+    }
+  ],
+  "CORP-001": [
+    {
+      id: "CLT-4001", phone: "9111223344", name: "Aether Enterprise Client", lastFrom: "Global HQ", lastTo: "Regional Office", visits: 1, lastVisit: "2026-12-27",
+      history: [
+        { date: "2026-12-27", item: "IT Hardware & Server Kit", route: "Global HQ → Regional Office (120 km)", purpose: "Branch onboarding deployment", amount: 18500, payMode: "UPI" }
+      ]
+    }
+  ]
+};
+
+function getOrgDirectory(orgId) {
+  if (!sectorDirectory[orgId]) sectorDirectory[orgId] = [];
+  return sectorDirectory[orgId];
+}
+
+function renderRecordHistoryTable(record, isHospital) {
+  const hist = Array.isArray(record.history) ? record.history : [];
+  if (!hist.length) {
+    return `<div style="font-size:11.5px;color:var(--muted);margin-top:6px">No detailed past records logged yet.</div>`;
+  }
+  const rows = hist.map(h => `
+    <tr>
+      <td><b>${escapeHtml(h.date || "—")}</b></td>
+      <td>${isHospital ? escapeHtml(h.doctor || "—") : escapeHtml(h.item || "—")}</td>
+      <td style="white-space:normal;max-width:180px">${escapeHtml(h.purpose || "—")}</td>
+      <td style="white-space:normal;max-width:180px">${isHospital ? escapeHtml(h.tests || "None") : escapeHtml(h.route || "—")}</td>
+      <td><b style="color:var(--green)">₹ ${(h.amount || 0).toLocaleString("en-IN")}</b></td>
+      <td><span class="pill" style="font-size:9.5px">${escapeHtml(h.payMode || "—")}</span></td>
+    </tr>
+  `).join("");
+  return `
+    <div class="table-wrap" style="margin-top:8px;background:#fff;border:1px solid #bbf7d0;border-radius:8px">
+      <table class="table" style="font-size:11.5px">
+        <thead>
+          <tr>
+            <th>DATE</th>
+            <th>${isHospital ? "DOCTOR" : "ITEM / PRODUCT"}</th>
+            <th>${isHospital ? "REASON / PURPOSE" : "PURPOSE / NOTES"}</th>
+            <th>${isHospital ? "TESTS DONE" : "ROUTE / DISTANCE"}</th>
+            <th>AMOUNT</th>
+            <th>MODE</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function openRecordHistoryModal(recordId) {
+  const org = organizations[currentOrgId];
+  const isHospital = org.sector === "Hospital";
+  const record = getOrgDirectory(org.orgId).find(r => r.id === recordId);
+  if (!record) return;
+  document.getElementById("universalModalContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h3 style="margin:0">${isHospital ? "🩺 Complete Patient History" : "📦 Complete Customer History"} — ${escapeHtml(record.name)}</h3>
+        <div class="sub">ID: <code>${escapeHtml(record.id)}</code> • Phone: <b>${escapeHtml(record.phone)}</b> ${record.age ? `• ${escapeHtml(record.age)}` : ""} • Total Visits/Orders: <b>${(record.history || []).length || record.visits || 1}</b></div>
+      </div>
+      <button class="action" onclick="closeUniversalModal()">✕</button>
+    </div>
+    ${renderRecordHistoryTable(record, isHospital)}
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn" style="background:#0b1730;color:#fff" onclick="window.print()">🖨 Print History</button>
+      <button class="btn" style="background:#f1f5f9" onclick="closeUniversalModal()">Close</button>
+    </div>
+  `;
+  document.getElementById("universalModal").classList.remove("hidden");
+}
+
+function lookupHospitalPatient() {
+  const org = organizations[currentOrgId];
+  const phone = (document.getElementById("opLookupPhone")?.value || document.getElementById("opPatientPhone")?.value || "").trim();
+  const id = (document.getElementById("opLookupId")?.value || "").trim().toUpperCase();
+  const nameInput = (document.getElementById("opPatientName")?.value || "").trim().toLowerCase();
+  const statusEl = document.getElementById("opLookupStatus");
+  const dir = getOrgDirectory(org.orgId);
+
+  const match = dir.find(p =>
+    (phone && p.phone === phone) ||
+    (id && p.id.toUpperCase() === id) ||
+    (!phone && !id && nameInput && p.name.toLowerCase() === nameInput)
+  );
+
+  if (match) {
+    if (document.getElementById("opPatientId")) document.getElementById("opPatientId").value = match.id;
+    if (document.getElementById("opPatientPhone")) document.getElementById("opPatientPhone").value = match.phone;
+    if (document.getElementById("opPatientName")) document.getElementById("opPatientName").value = match.name;
+    if (document.getElementById("opPatientAge")) document.getElementById("opPatientAge").value = match.age || "";
+    if (document.getElementById("opDoctor") && match.lastDoctor) document.getElementById("opDoctor").value = match.lastDoctor;
+    if (statusEl) {
+      statusEl.innerHTML = `
+        <div onclick="focusRecordForNewEntry('${match.id}', true)" style="cursor:pointer;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;padding:10px 12px;border-radius:8px;font-size:12px" title="Click to add new visit/test under this number">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+            <span>✅ <b>Existing Patient Found:</b> ${escapeHtml(match.name)} (<code>${match.id}</code> • ${escapeHtml(match.phone)}) • Visits: <b>${(match.history || []).length || match.visits || 1}</b></span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="action action-primary" onclick="event.stopPropagation();focusRecordForNewEntry('${match.id}', true)">➕ Add Visit / Tests</button>
+              <button class="action" onclick="event.stopPropagation();openRecordHistoryModal('${match.id}')">📋 Full History</button>
+            </div>
+          </div>
+          ${renderRecordHistoryTable(match, true)}
+          <div style="margin-top:6px;font-size:11px;color:#15803d;font-weight:600">👆 Click this card or "Add Visit / Tests" to add new data directly under ${escapeHtml(match.phone)}.</div>
+        </div>`;
+    }
+    showToast(`Fetched existing patient: ${match.name} (${match.id})`);
+  } else {
+    if (document.getElementById("opPatientId")) document.getElementById("opPatientId").value = "";
+    if (phone && document.getElementById("opPatientPhone")) document.getElementById("opPatientPhone").value = phone;
+    if (statusEl) {
+      statusEl.innerHTML = `<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;padding:8px 12px;border-radius:8px;font-size:12px">🆕 <b>New Patient:</b> No existing record found. Fill details below to register & generate OP bill.</div>`;
+    }
+    showToast("New patient — please fill details to register.");
+  }
+}
+
+function lookupSectorClient() {
+  const org = organizations[currentOrgId];
+  const phone = (document.getElementById("opsLookupPhone")?.value || document.getElementById("opsPartyPhone")?.value || "").trim();
+  const id = (document.getElementById("opsLookupId")?.value || "").trim().toUpperCase();
+  const statusEl = document.getElementById("opsLookupStatus");
+  const dir = getOrgDirectory(org.orgId);
+
+  const match = dir.find(c =>
+    (phone && c.phone === phone) ||
+    (id && c.id.toUpperCase() === id)
+  );
+
+  if (match) {
+    if (document.getElementById("opsClientId")) document.getElementById("opsClientId").value = match.id;
+    if (document.getElementById("opsPartyPhone")) document.getElementById("opsPartyPhone").value = match.phone;
+    if (document.getElementById("opsPartyName")) document.getElementById("opsPartyName").value = match.name;
+    if (document.getElementById("opsFrom") && match.lastFrom) document.getElementById("opsFrom").value = match.lastFrom;
+    if (document.getElementById("opsTo") && match.lastTo) document.getElementById("opsTo").value = match.lastTo;
+    if (statusEl) {
+      statusEl.innerHTML = `
+        <div onclick="focusRecordForNewEntry('${match.id}', false)" style="cursor:pointer;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;padding:10px 12px;border-radius:8px;font-size:12px" title="Click to add new order/transfer under this number">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+            <span>✅ <b>Existing Client Found:</b> ${escapeHtml(match.name)} (<code>${match.id}</code> • ${escapeHtml(match.phone)}) • Orders: <b>${(match.history || []).length || match.visits || 1}</b></span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="action action-primary" onclick="event.stopPropagation();focusRecordForNewEntry('${match.id}', false)">➕ Add Order / Transfer</button>
+              <button class="action" onclick="event.stopPropagation();openRecordHistoryModal('${match.id}')">📋 Full History</button>
+            </div>
+          </div>
+          ${renderRecordHistoryTable(match, false)}
+          <div style="margin-top:6px;font-size:11px;color:#15803d;font-weight:600">👆 Click this card or "Add Order / Transfer" to add new data directly under ${escapeHtml(match.phone)}.</div>
+        </div>`;
+    }
+    showToast(`Fetched existing client: ${match.name} (${match.id})`);
+  } else {
+    if (document.getElementById("opsClientId")) document.getElementById("opsClientId").value = "";
+    if (phone && document.getElementById("opsPartyPhone")) document.getElementById("opsPartyPhone").value = phone;
+    if (statusEl) {
+      statusEl.innerHTML = `<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;padding:8px 12px;border-radius:8px;font-size:12px">🆕 <b>New Client:</b> No existing record found. Fill details below to register & bill.</div>`;
+    }
+    showToast("New client — please fill details to register.");
+  }
+}
+
+function focusRecordForNewEntry(recordId, isHospital) {
+  const org = organizations[currentOrgId];
+  const record = getOrgDirectory(org.orgId).find(r => r.id === recordId);
+  if (!record) return;
+
+  if (isHospital) {
+    if (document.getElementById("opPatientId")) document.getElementById("opPatientId").value = record.id;
+    if (document.getElementById("opPatientPhone")) document.getElementById("opPatientPhone").value = record.phone;
+    if (document.getElementById("opPatientName")) document.getElementById("opPatientName").value = record.name;
+    if (document.getElementById("opPatientAge")) document.getElementById("opPatientAge").value = record.age || "";
+    const target = document.getElementById("opPurpose") || document.getElementById("opTests");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.focus();
+    }
+    showToast(`Ready to add new visit/tests for ${record.name} (${record.phone})`);
+  } else {
+    if (document.getElementById("opsClientId")) document.getElementById("opsClientId").value = record.id;
+    if (document.getElementById("opsPartyPhone")) document.getElementById("opsPartyPhone").value = record.phone;
+    if (document.getElementById("opsPartyName")) document.getElementById("opsPartyName").value = record.name;
+    if (document.getElementById("opsFrom") && record.lastFrom) document.getElementById("opsFrom").value = record.lastFrom;
+    if (document.getElementById("opsTo") && record.lastTo) document.getElementById("opsTo").value = record.lastTo;
+    const target = document.getElementById("opsItemName") || document.getElementById("opsPurpose");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.focus();
+    }
+    showToast(`Ready to add new order/transfer for ${record.name} (${record.phone})`);
+  }
+}
+
+function lookupSectorClient() {
+  const org = organizations[currentOrgId];
+  const phone = (document.getElementById("opsLookupPhone")?.value || document.getElementById("opsPartyPhone")?.value || "").trim();
+  const id = (document.getElementById("opsLookupId")?.value || "").trim().toUpperCase();
+  const statusEl = document.getElementById("opsLookupStatus");
+  const dir = getOrgDirectory(org.orgId);
+
+  const match = dir.find(c =>
+    (phone && c.phone === phone) ||
+    (id && c.id.toUpperCase() === id)
+  );
+
+  if (match) {
+    if (document.getElementById("opsClientId")) document.getElementById("opsClientId").value = match.id;
+    if (document.getElementById("opsPartyPhone")) document.getElementById("opsPartyPhone").value = match.phone;
+    if (document.getElementById("opsPartyName")) document.getElementById("opsPartyName").value = match.name;
+    if (document.getElementById("opsFrom") && match.lastFrom) document.getElementById("opsFrom").value = match.lastFrom;
+    if (document.getElementById("opsTo") && match.lastTo) document.getElementById("opsTo").value = match.lastTo;
+    if (statusEl) {
+      statusEl.innerHTML = `
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;padding:10px 12px;border-radius:8px;font-size:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+            <span>✅ <b>Existing Client Found:</b> ${escapeHtml(match.name)} (<code>${match.id}</code>) • Orders: <b>${(match.history || []).length || match.visits || 1}</b> • Last Order: <b>${escapeHtml(match.lastVisit || "—")}</b></span>
+            <button class="action action-primary" onclick="openRecordHistoryModal('${match.id}')">📋 Full History & Print</button>
+          </div>
+          ${renderRecordHistoryTable(match, false)}
+        </div>`;
+    }
+    showToast(`Fetched existing client: ${match.name} (${match.id})`);
+  } else {
+    if (document.getElementById("opsClientId")) document.getElementById("opsClientId").value = "";
+    if (phone && document.getElementById("opsPartyPhone")) document.getElementById("opsPartyPhone").value = phone;
+    if (statusEl) {
+      statusEl.innerHTML = `<div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;padding:8px 12px;border-radius:8px;font-size:12px">🆕 <b>New Client:</b> No existing record found. Fill details below to register & bill.</div>`;
+    }
+    showToast("New client — please fill details to register.");
+  }
+}
 
 function renderReceptionDeskView() {
   const org = organizations[currentOrgId];
@@ -3060,88 +3322,79 @@ function renderReceptionDeskView() {
 
   if (org.sector === "Hospital") {
     if (titleEl) titleEl.textContent = "🏥 Hospital Reception — OP Registration & Billing";
-    if (subEl) subEl.textContent = "Register new patients, check doctors, book OP appointments, add lab tests & fees, collect Cash/UPI/Card, and print receipts.";
+    if (subEl) subEl.textContent = "Search existing patient by Phone Number or Patient ID, or register a new patient with consultation fee & tests.";
     const doctors = (org.employees || []).filter(e => /dr\.|doctor|specialist|radiologist|lead/i.test(e.name + " " + e.role));
-    const docOptions = (doctors.length ? doctors : org.employees).map(d =>
-      `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)} — ${escapeHtml(d.role)} (${d.status === "Present" ? "Available" : d.status})</option>`
-    ).join("");
+    const docOptions = (doctors.length ? doctors : org.employees).map(d => {
+      const st = d.availability || (d.status === "Present" ? "Available" : d.status);
+      return `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)} — ${escapeHtml(d.role)} (${st === "Present" ? "Available" : st})</option>`;
+    }).join("");
 
     container.innerHTML = `
-      <div class="grid2" style="grid-template-columns:1.2fr 1fr;gap:16px">
-        <div class="panel">
-          <h3>🩺 New Patient OP Registration & Billing</h3>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <div><label>Patient Name *</label><input id="opPatientName" placeholder="e.g. Suresh Babu"></div>
-            <div><label>Age / Gender</label><input id="opPatientAge" placeholder="e.g. 34 / Male"></div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <div><label>Phone Number *</label><input id="opPatientPhone" placeholder="e.g. 9876543210"></div>
-            <div><label>Assign Doctor *</label><select id="opDoctor">${docOptions}</select></div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <div><label>Appointment Date & Time</label><input id="opApptTime" type="datetime-local"></div>
-            <div><label>Consultation Fee (₹) *</label><input id="opConsultFee" type="number" value="500" oninput="recalcHospitalOpTotal()"></div>
-          </div>
-          <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px">
-            <div><label>Lab Tests / Procedures</label><input id="opTests" placeholder="e.g. CBC, X-Ray, ECG" oninput="recalcHospitalOpTotal()"></div>
-            <div><label>Tests Cost (₹)</label><input id="opTestsFee" type="number" value="0" oninput="recalcHospitalOpTotal()"></div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <div><label>Total Payable (₹)</label><input id="opTotalFee" type="number" value="500" readonly style="font-weight:800;color:var(--green);background:#f0fdf4"></div>
-            <div><label>Payment Mode *</label>
-              <select id="opPayMode">
-                <option value="Cash">Cash</option>
-                <option value="UPI">UPI</option>
-                <option value="Card">Card</option>
-              </select>
-            </div>
-          </div>
-          <button class="btn btn-blue" style="margin-top:16px;width:100%;padding:12px" onclick="submitHospitalOpBill()">💾 Save OP Bill & Print Receipt</button>
+      <div class="panel" style="background:#f8fafc;border:1px solid #cbd5e1">
+        <h3 style="margin-bottom:8px">🔍 Search Existing Patient (Phone Number Preferred)</h3>
+        <div style="display:grid;grid-template-columns:1.2fr 1fr auto;gap:10px;align-items:end">
+          <div><label>Phone Number</label><input id="opLookupPhone" placeholder="e.g. 9876543210" onkeydown="if(event.key==='Enter') lookupHospitalPatient()"></div>
+          <div><label>Or Patient ID</label><input id="opLookupId" placeholder="e.g. PAT-1001" onkeydown="if(event.key==='Enter') lookupHospitalPatient()"></div>
+          <button class="btn btn-blue" style="padding:10px 18px" onclick="lookupHospitalPatient()">Fetch Patient</button>
         </div>
+        <div id="opLookupStatus" style="margin-top:10px"></div>
+      </div>
 
-        <div class="panel">
-          <h3>👨‍⚕️ Available Doctors Status</h3>
-          <div class="table-wrap">
-            <table class="table">
-              <thead><tr><th>DOCTOR</th><th>DEPT</th><th>SHIFT</th><th>STATUS</th></tr></thead>
-              <tbody>
-                ${(doctors.length ? doctors : org.employees).map(d => `
-                  <tr>
-                    <td><b>${escapeHtml(d.name)}</b><br><small style="color:var(--muted)">${escapeHtml(d.role)}</small></td>
-                    <td>${escapeHtml(d.dept)}</td>
-                    <td>${escapeHtml(d.shift)}</td>
-                    <td><span class="status ${d.status === "Present" ? "present" : "late"}">${d.status === "Present" ? "Available" : d.status}</span></td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
+      <div class="panel">
+        <h3>🩺 OP Registration & Billing</h3>
+        <input type="hidden" id="opPatientId" value="">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px">
+          <div><label>Patient Name *</label><input id="opPatientName" placeholder="e.g. Suresh Babu"></div>
+          <div><label>Phone Number *</label><input id="opPatientPhone" placeholder="e.g. 9876543210"></div>
+          <div><label>Age / Gender</label><input id="opPatientAge" placeholder="e.g. 34 / Male"></div>
+          <div><label>Assign Doctor *</label><select id="opDoctor">${docOptions}</select></div>
+          <div><label>Reason / Purpose of Visit</label><input id="opPurpose" placeholder="e.g. Fever, Follow-up, Checkup"></div>
+          <div><label>Appointment Date & Time</label><input id="opApptTime" type="datetime-local"></div>
+          <div><label>Consultation Fee (₹) *</label><input id="opConsultFee" type="number" value="500" oninput="recalcHospitalOpTotal()"></div>
+          <div><label>Lab Tests / Procedures</label><input id="opTests" placeholder="e.g. CBC, X-Ray, ECG" oninput="recalcHospitalOpTotal()"></div>
+          <div><label>Tests Cost (₹)</label><input id="opTestsFee" type="number" value="0" oninput="recalcHospitalOpTotal()"></div>
+          <div><label>Total Payable (₹)</label><input id="opTotalFee" type="number" value="500" readonly style="font-weight:800;color:var(--green);background:#f0fdf4"></div>
+          <div><label>Payment Mode *</label>
+            <select id="opPayMode">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card</option>
+            </select>
           </div>
         </div>
+        <button class="btn btn-blue" style="margin-top:16px;width:100%;padding:12px" onclick="submitHospitalOpBill()">💾 Save OP Bill & Print Receipt</button>
       </div>
     `;
   } else {
     const isLogistics = /logistic/i.test(org.sector);
     if (titleEl) titleEl.textContent = `${org.icon || "📦"} ${org.sector} Operations & Transfer Billing`;
-    if (subEl) subEl.textContent = `Manage ${isLogistics ? "item transfers, distances, and freight charges" : "sector items, products, transfers, and service costs"} with instant Cash/UPI/Card receipts.`;
+    if (subEl) subEl.textContent = `Search existing client by Phone Number or Client ID, or register a new client for ${isLogistics ? "item transfers, distances, and freight charges" : "sector orders & billing"}.`;
 
     container.innerHTML = `
-      <div class="panel" style="max-width:780px">
-        <h3>${org.icon || "📦"} New ${escapeHtml(org.sector)} Transfer / Order Bill</h3>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div><label>Client / Party Name *</label><input id="opsPartyName" placeholder="e.g. Sri Sai Distributors"></div>
-          <div><label>Product / Item to Transfer *</label><input id="opsItemName" placeholder="e.g. Steel Coils / Industrial Parts"></div>
+      <div class="panel" style="background:#f8fafc;border:1px solid #cbd5e1">
+        <h3 style="margin-bottom:8px">🔍 Search Existing Client (Phone Number Preferred)</h3>
+        <div style="display:grid;grid-template-columns:1.2fr 1fr auto;gap:10px;align-items:end">
+          <div><label>Phone Number</label><input id="opsLookupPhone" placeholder="e.g. 9876543210" onkeydown="if(event.key==='Enter') lookupSectorClient()"></div>
+          <div><label>Or Client ID</label><input id="opsLookupId" placeholder="e.g. CLT-1001" onkeydown="if(event.key==='Enter') lookupSectorClient()"></div>
+          <button class="btn btn-blue" style="padding:10px 18px" onclick="lookupSectorClient()">Fetch Client</button>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 0.7fr;gap:10px">
+        <div id="opsLookupStatus" style="margin-top:10px"></div>
+      </div>
+
+      <div class="panel">
+        <h3>${org.icon || "📦"} New ${escapeHtml(org.sector)} Transfer / Order Bill</h3>
+        <input type="hidden" id="opsClientId" value="">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px">
+          <div><label>Client / Party Name *</label><input id="opsPartyName" placeholder="e.g. Sri Sai Distributors"></div>
+          <div><label>Phone Number *</label><input id="opsPartyPhone" placeholder="e.g. 9876543210"></div>
+          <div><label>Product / Item to Transfer *</label><input id="opsItemName" placeholder="e.g. Steel Coils / Industrial Parts"></div>
+          <div><label>Purpose / Order Notes</label><input id="opsPurpose" placeholder="e.g. Urgent delivery, Batch #12"></div>
           <div><label>From Location *</label><input id="opsFrom" placeholder="e.g. Karimnagar"></div>
           <div><label>To Location *</label><input id="opsTo" placeholder="e.g. Hyderabad"></div>
           <div><label>Distance (km)</label><input id="opsDistance" type="number" value="165"></div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
           <div><label>Item Cost (₹) *</label><input id="opsItemCost" type="number" value="12000" oninput="recalcSectorOpsTotal()"></div>
           <div><label>Transfer / Service Fee (₹)</label><input id="opsServiceFee" type="number" value="1500" oninput="recalcSectorOpsTotal()"></div>
           <div><label>Total Payable (₹)</label><input id="opsTotalFee" type="number" value="13500" readonly style="font-weight:800;color:var(--green);background:#f0fdf4"></div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div><label>Payment Mode *</label>
             <select id="opsPayMode">
               <option value="Cash">Cash</option>
@@ -3155,6 +3408,130 @@ function renderReceptionDeskView() {
       </div>
     `;
   }
+}
+
+function submitHospitalOpBill() {
+  const org = organizations[currentOrgId];
+  const name = (document.getElementById("opPatientName")?.value || "").trim();
+  const phone = (document.getElementById("opPatientPhone")?.value || "").trim();
+  const age = (document.getElementById("opPatientAge")?.value || "").trim();
+  const existingId = (document.getElementById("opPatientId")?.value || "").trim();
+  const doctor = document.getElementById("opDoctor")?.value || "Doctor";
+  const purpose = (document.getElementById("opPurpose")?.value || "OP Consultation").trim();
+  const tests = (document.getElementById("opTests")?.value || "None").trim();
+  const consultFee = Number(document.getElementById("opConsultFee")?.value) || 0;
+  const testsFee = Number(document.getElementById("opTestsFee")?.value) || 0;
+  const total = consultFee + testsFee;
+  const payMode = document.getElementById("opPayMode")?.value || "Cash";
+  if (!name || !phone) return showToast("Patient name and phone are required!");
+
+  const today = new Date().toISOString().split("T")[0];
+  const dir = getOrgDirectory(org.orgId);
+  let record = dir.find(p => (existingId && p.id === existingId) || p.phone === phone);
+  const visitEntry = { date: today, doctor, purpose, tests, amount: total, payMode };
+  if (record) {
+    record.name = name;
+    record.age = age || record.age;
+    record.lastDoctor = doctor;
+    record.lastTests = tests;
+    record.visits = (record.visits || 1) + 1;
+    record.lastVisit = today;
+    if (!Array.isArray(record.history)) record.history = [];
+    record.history.unshift(visitEntry);
+  } else {
+    record = {
+      id: `PAT-${Math.floor(1000 + Math.random() * 9000)}`,
+      phone,
+      name,
+      age,
+      lastDoctor: doctor,
+      lastTests: tests,
+      visits: 1,
+      lastVisit: today,
+      history: [visitEntry]
+    };
+    dir.unshift(record);
+  }
+
+  const bill = {
+    id: `BILL-${Math.floor(1000 + Math.random() * 9000)}`,
+    orgId: org.orgId,
+    sector: org.sector,
+    date: new Date().toLocaleString(),
+    category: "Hospital OP & Tests",
+    party: `${name} (${record.id} • ${phone})`,
+    details: `Dr: ${doctor} | Reason: ${purpose} | Tests: ${tests} (Consult ₹${consultFee} + Tests ₹${testsFee})`,
+    amount: total,
+    paid: total,
+    payMode,
+    status: "Paid"
+  };
+  sectorBills.unshift(bill);
+  renderSectorBillsViews();
+  openPrintableReceipt(bill.id);
+  showToast(`OP Bill ${bill.id} saved for ${record.id}!`);
+}
+
+function submitSectorOpsBill() {
+  const org = organizations[currentOrgId];
+  const party = (document.getElementById("opsPartyName")?.value || "").trim();
+  const phone = (document.getElementById("opsPartyPhone")?.value || "").trim();
+  const existingId = (document.getElementById("opsClientId")?.value || "").trim();
+  const item = (document.getElementById("opsItemName")?.value || "").trim();
+  const purpose = (document.getElementById("opsPurpose")?.value || `${org.sector} Transfer / Order`).trim();
+  const from = (document.getElementById("opsFrom")?.value || "").trim();
+  const to = (document.getElementById("opsTo")?.value || "").trim();
+  const dist = Number(document.getElementById("opsDistance")?.value) || 0;
+  const itemCost = Number(document.getElementById("opsItemCost")?.value) || 0;
+  const serviceFee = Number(document.getElementById("opsServiceFee")?.value) || 0;
+  const total = itemCost + serviceFee;
+  const paid = Number(document.getElementById("opsAmountPaid")?.value) || total;
+  const payMode = document.getElementById("opsPayMode")?.value || "Cash";
+  if (!party || !phone || !item || !from || !to) return showToast("Fill client name, phone, item, from, and to!");
+
+  const today = new Date().toISOString().split("T")[0];
+  const dir = getOrgDirectory(org.orgId);
+  let record = dir.find(c => (existingId && c.id === existingId) || c.phone === phone);
+  const orderEntry = { date: today, item, purpose, route: `${from} → ${to} (${dist} km)`, amount: paid, payMode };
+  if (record) {
+    record.name = party;
+    record.lastFrom = from;
+    record.lastTo = to;
+    record.lastVisit = today;
+    record.visits = (record.visits || 1) + 1;
+    if (!Array.isArray(record.history)) record.history = [];
+    record.history.unshift(orderEntry);
+  } else {
+    record = {
+      id: `CLT-${Math.floor(1000 + Math.random() * 9000)}`,
+      phone,
+      name: party,
+      lastFrom: from,
+      lastTo: to,
+      lastVisit: today,
+      visits: 1,
+      history: [orderEntry]
+    };
+    dir.unshift(record);
+  }
+
+  const bill = {
+    id: `BILL-${Math.floor(1000 + Math.random() * 9000)}`,
+    orgId: org.orgId,
+    sector: org.sector,
+    date: new Date().toLocaleString(),
+    category: `${org.sector} Transfer`,
+    party: `${party} (${record.id} • ${phone})`,
+    details: `${item} | Reason: ${purpose} | ${from} → ${to} (${dist} km) | Item ₹${itemCost} + Fee ₹${serviceFee}`,
+    amount: total,
+    paid,
+    payMode,
+    status: paid >= total ? "Paid" : "Partial"
+  };
+  sectorBills.unshift(bill);
+  renderSectorBillsViews();
+  openPrintableReceipt(bill.id);
+  showToast(`Bill ${bill.id} saved for ${record.id}!`);
 }
 
 function recalcHospitalOpTotal() {
@@ -3171,70 +3548,6 @@ function recalcSectorOpsTotal() {
   const paid = document.getElementById("opsAmountPaid");
   if (tot) tot.value = i + s;
   if (paid) paid.value = i + s;
-}
-
-function submitHospitalOpBill() {
-  const org = organizations[currentOrgId];
-  const name = (document.getElementById("opPatientName")?.value || "").trim();
-  const phone = (document.getElementById("opPatientPhone")?.value || "").trim();
-  const doctor = document.getElementById("opDoctor")?.value || "Doctor";
-  const tests = (document.getElementById("opTests")?.value || "None").trim();
-  const consultFee = Number(document.getElementById("opConsultFee")?.value) || 0;
-  const testsFee = Number(document.getElementById("opTestsFee")?.value) || 0;
-  const total = consultFee + testsFee;
-  const payMode = document.getElementById("opPayMode")?.value || "Cash";
-  if (!name || !phone) return showToast("Patient name and phone are required!");
-
-  const bill = {
-    id: `BILL-${Math.floor(1000 + Math.random() * 9000)}`,
-    orgId: org.orgId,
-    sector: org.sector,
-    date: new Date().toLocaleString(),
-    category: "Hospital OP & Tests",
-    party: `${name} (${phone})`,
-    details: `Dr: ${doctor} | Tests: ${tests} (Consult ₹${consultFee} + Tests ₹${testsFee})`,
-    amount: total,
-    paid: total,
-    payMode,
-    status: "Paid"
-  };
-  sectorBills.unshift(bill);
-  renderSectorBillsViews();
-  openPrintableReceipt(bill.id);
-  showToast(`OP Bill ${bill.id} saved & reflected in HR/Admin!`);
-}
-
-function submitSectorOpsBill() {
-  const org = organizations[currentOrgId];
-  const party = (document.getElementById("opsPartyName")?.value || "").trim();
-  const item = (document.getElementById("opsItemName")?.value || "").trim();
-  const from = (document.getElementById("opsFrom")?.value || "").trim();
-  const to = (document.getElementById("opsTo")?.value || "").trim();
-  const dist = Number(document.getElementById("opsDistance")?.value) || 0;
-  const itemCost = Number(document.getElementById("opsItemCost")?.value) || 0;
-  const serviceFee = Number(document.getElementById("opsServiceFee")?.value) || 0;
-  const total = itemCost + serviceFee;
-  const paid = Number(document.getElementById("opsAmountPaid")?.value) || total;
-  const payMode = document.getElementById("opsPayMode")?.value || "Cash";
-  if (!party || !item || !from || !to) return showToast("Fill party, item, from, and to locations!");
-
-  const bill = {
-    id: `BILL-${Math.floor(1000 + Math.random() * 9000)}`,
-    orgId: org.orgId,
-    sector: org.sector,
-    date: new Date().toLocaleString(),
-    category: `${org.sector} Transfer`,
-    party,
-    details: `${item} | ${from} → ${to} (${dist} km) | Item ₹${itemCost} + Fee ₹${serviceFee}`,
-    amount: total,
-    paid,
-    payMode,
-    status: paid >= total ? "Paid" : "Partial"
-  };
-  sectorBills.unshift(bill);
-  renderSectorBillsViews();
-  openPrintableReceipt(bill.id);
-  showToast(`Bill ${bill.id} saved & reflected in HR/Admin!`);
 }
 
 // ==============================================================
@@ -3509,78 +3822,6 @@ function renderReceptionStaffView() {
   `;
 }
 
-function renderReceptionDeskView() {
-  const org = organizations[currentOrgId];
-  const container = document.getElementById("receptionDeskContent");
-  const titleEl = document.getElementById("receptionDeskTitle");
-  const subEl = document.getElementById("receptionDeskSubtitle");
-  if (!org || !container) return;
-
-  if (org.sector === "Hospital") {
-    if (titleEl) titleEl.textContent = "🏥 Hospital Reception — OP Registration & Billing";
-    if (subEl) subEl.textContent = "Register new patients, book OP appointments, add lab tests & fees, collect Cash/UPI/Card, and print receipts.";
-    const doctors = (org.employees || []).filter(e => /dr\.|doctor|specialist|radiologist|lead/i.test(e.name + " " + e.role));
-    const docOptions = (doctors.length ? doctors : org.employees).map(d => {
-      const st = d.availability || (d.status === "Present" ? "Available" : d.status);
-      return `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)} — ${escapeHtml(d.role)} (${st === "Present" ? "Available" : st})</option>`;
-    }).join("");
-
-    container.innerHTML = `
-      <div class="panel">
-        <h3>🩺 New Patient OP Registration & Billing</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px">
-          <div><label>Patient Name *</label><input id="opPatientName" placeholder="e.g. Suresh Babu"></div>
-          <div><label>Age / Gender</label><input id="opPatientAge" placeholder="e.g. 34 / Male"></div>
-          <div><label>Phone Number *</label><input id="opPatientPhone" placeholder="e.g. 9876543210"></div>
-          <div><label>Assign Doctor *</label><select id="opDoctor">${docOptions}</select></div>
-          <div><label>Appointment Date & Time</label><input id="opApptTime" type="datetime-local"></div>
-          <div><label>Consultation Fee (₹) *</label><input id="opConsultFee" type="number" value="500" oninput="recalcHospitalOpTotal()"></div>
-          <div><label>Lab Tests / Procedures</label><input id="opTests" placeholder="e.g. CBC, X-Ray, ECG" oninput="recalcHospitalOpTotal()"></div>
-          <div><label>Tests Cost (₹)</label><input id="opTestsFee" type="number" value="0" oninput="recalcHospitalOpTotal()"></div>
-          <div><label>Total Payable (₹)</label><input id="opTotalFee" type="number" value="500" readonly style="font-weight:800;color:var(--green);background:#f0fdf4"></div>
-          <div><label>Payment Mode *</label>
-            <select id="opPayMode">
-              <option value="Cash">Cash</option>
-              <option value="UPI">UPI</option>
-              <option value="Card">Card</option>
-            </select>
-          </div>
-        </div>
-        <button class="btn btn-blue" style="margin-top:16px;width:100%;padding:12px" onclick="submitHospitalOpBill()">💾 Save OP Bill & Print Receipt</button>
-      </div>
-    `;
-  } else {
-    const isLogistics = /logistic/i.test(org.sector);
-    if (titleEl) titleEl.textContent = `${org.icon || "📦"} ${org.sector} Operations & Transfer Billing`;
-    if (subEl) subEl.textContent = `Manage ${isLogistics ? "item transfers, distances, and freight charges" : "sector items, products, transfers, and service costs"} with instant Cash/UPI/Card receipts.`;
-
-    container.innerHTML = `
-      <div class="panel">
-        <h3>${org.icon || "📦"} New ${escapeHtml(org.sector)} Transfer / Order Bill</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px">
-          <div><label>Client / Party Name *</label><input id="opsPartyName" placeholder="e.g. Sri Sai Distributors"></div>
-          <div><label>Product / Item to Transfer *</label><input id="opsItemName" placeholder="e.g. Steel Coils / Industrial Parts"></div>
-          <div><label>From Location *</label><input id="opsFrom" placeholder="e.g. Karimnagar"></div>
-          <div><label>To Location *</label><input id="opsTo" placeholder="e.g. Hyderabad"></div>
-          <div><label>Distance (km)</label><input id="opsDistance" type="number" value="165"></div>
-          <div><label>Item Cost (₹) *</label><input id="opsItemCost" type="number" value="12000" oninput="recalcSectorOpsTotal()"></div>
-          <div><label>Transfer / Service Fee (₹)</label><input id="opsServiceFee" type="number" value="1500" oninput="recalcSectorOpsTotal()"></div>
-          <div><label>Total Payable (₹)</label><input id="opsTotalFee" type="number" value="13500" readonly style="font-weight:800;color:var(--green);background:#f0fdf4"></div>
-          <div><label>Payment Mode *</label>
-            <select id="opsPayMode">
-              <option value="Cash">Cash</option>
-              <option value="UPI">UPI</option>
-              <option value="Card">Card</option>
-            </select>
-          </div>
-          <div><label>Amount Paid (₹) *</label><input id="opsAmountPaid" type="number" value="13500"></div>
-        </div>
-        <button class="btn btn-blue" style="margin-top:16px;width:100%;padding:12px" onclick="submitSectorOpsBill()">💾 Save Bill & Print Receipt</button>
-      </div>
-    `;
-  }
-}
-
 function renderSectorBillsViews() {
   const list = sectorBills.filter(b => b.orgId === currentOrgId);
   const totalAmt = list.reduce((sum, b) => sum + (b.paid || 0), 0);
@@ -3628,31 +3869,135 @@ function openPrintableReceipt(billId) {
   const b = sectorBills.find(x => x.id === billId);
   const org = organizations[currentOrgId];
   if (!b || !org) return;
+
+  const isHospital = org.sector === "Hospital";
+  const now = new Date();
+  const billDateStr = now.toLocaleDateString("en-IN");
+  const billTimeStr = now.toLocaleTimeString("en-IN", { hour12: false });
+  const refCode = `*${org.orgId}${b.id.replace(/[^0-9]/g, "")}*`;
+  const balance = Math.max(0, (b.amount || 0) - (b.paid || 0));
+
   document.getElementById("universalModalContent").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h3>Payment Receipt — ${b.id}</h3>
+      <h3>Printable Receipt — ${b.id}</h3>
       <button class="action" onclick="closeUniversalModal()">✕</button>
     </div>
-    <div class="payslip-sheet">
-      <div style="text-align:center;border-bottom:2px solid #0b1730;padding-bottom:10px;margin-bottom:12px">
-        <b style="font-size:16px;color:#0b1730">${escapeHtml(org.name)}</b>
-        <div style="font-size:11px;color:var(--muted)">${escapeHtml(org.sector)} • Org ID: ${org.orgId}</div>
+
+    <div class="payslip-sheet" style="font-family:Arial,Helvetica,sans-serif;color:#111;padding:18px;border:1px solid #94a3b8;border-radius:4px">
+      <!-- Company Header -->
+      <div style="text-align:center;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:6px">
+        <div style="font-size:24px;font-weight:800;color:#b91c1c;letter-spacing:0.3px">
+          ${org.icon || "🏢"} ${escapeHtml(org.name)}
+        </div>
+        <div style="font-size:11.5px;font-weight:700;color:#111;margin-top:2px">
+          ${escapeHtml(org.sector)} Division • Org ID: ${escapeHtml(org.orgId)} • Karimnagar, Telangana
+        </div>
       </div>
-      <div class="payslip-meta-grid">
-        <div>Receipt No: <b>${b.id}</b></div>
-        <div>Date: <b>${escapeHtml(b.date)}</b></div>
-        <div>Party / Patient: <b>${escapeHtml(b.party)}</b></div>
-        <div>Payment Mode: <b>${b.payMode}</b></div>
+
+      <!-- Barcode / Ref Line & Title -->
+      <div style="text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;color:#333;margin-bottom:2px">
+        ${refCode}
       </div>
-      <div style="padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;font-size:12px">
-        <b>Category:</b> ${escapeHtml(b.category)}<br>
-        <b>Details:</b> ${escapeHtml(b.details)}
+      <div style="text-align:center;font-size:14px;font-weight:700;text-decoration:underline;margin-bottom:10px">
+        ${isHospital ? "Hospital Final Bill" : `${escapeHtml(org.sector)} Payment Receipt`}
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;background:#0b1730;color:#fff;padding:12px 16px;border-radius:10px;margin-bottom:12px">
-        <div><div style="font-size:10px;opacity:0.8">AMOUNT PAID (${b.payMode.toUpperCase()})</div></div>
-        <div style="font-size:20px;font-weight:800;color:#4ade80">₹ ${b.paid.toLocaleString("en-IN")}</div>
+
+      <!-- Two-Column Metadata Box -->
+      <div style="border:1.5px solid #111;padding:8px 10px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px;font-size:11px;line-height:1.55;margin-bottom:10px">
+        <div>
+          <div style="display:grid;grid-template-columns:120px 1fr"><b>${isHospital ? "OP / IP No" : "Order / Ref No"}</b><span>: <b>${escapeHtml(b.id)}</b></span></div>
+          <div style="display:grid;grid-template-columns:120px 1fr"><b>${isHospital ? "Patient Name" : "Client / Party"}</b><span>: ${escapeHtml(b.party)}</span></div>
+          <div style="display:grid;grid-template-columns:120px 1fr"><b>Category</b><span>: ${escapeHtml(b.category)}</span></div>
+          <div style="display:grid;grid-template-columns:120px 1fr"><b>Details</b><span>: ${escapeHtml(b.details)}</span></div>
+        </div>
+        <div>
+          <div style="display:grid;grid-template-columns:105px 1fr"><b>Bill Date</b><span>: ${billDateStr}</span></div>
+          <div style="display:grid;grid-template-columns:105px 1fr"><b>Bill Time</b><span>: ${billTimeStr}</span></div>
+          <div style="display:grid;grid-template-columns:105px 1fr"><b>Payment Mode</b><span>: ${escapeHtml(b.payMode)}</span></div>
+          <div style="display:grid;grid-template-columns:105px 1fr"><b>Status</b><span>: <b>${escapeHtml(b.status)}</b></span></div>
+        </div>
       </div>
-      <button class="btn btn-blue" style="width:100%" onclick="window.print()">🖨 Print Receipt</button>
+
+      <!-- Itemized Services / Charges Table -->
+      <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;border:1.5px solid #111">
+        <thead>
+          <tr style="border-bottom:1.5px solid #111;background:#f8fafc">
+            <th style="text-align:left;padding:6px 8px">Service / Item Description</th>
+            <th style="text-align:right;padding:6px 8px;width:75px">Rate</th>
+            <th style="text-align:center;padding:6px 8px;width:55px">Count</th>
+            <th style="text-align:right;padding:6px 8px;width:85px">TotalAmt</th>
+            <th style="text-align:right;padding:6px 8px;width:65px">DiscAmt</th>
+            <th style="text-align:right;padding:6px 8px;width:85px">NetAmt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #e2e8f0">
+            <td style="padding:8px">
+              <b>${escapeHtml(b.category)}</b><br>
+              <span style="color:#475569;font-size:10.5px">${escapeHtml(b.details)}</span>
+            </td>
+            <td style="text-align:right;padding:8px">${(b.amount || 0).toFixed(2)}</td>
+            <td style="text-align:center;padding:8px">1</td>
+            <td style="text-align:right;padding:8px">${(b.amount || 0).toFixed(2)}</td>
+            <td style="text-align:right;padding:8px">0.00</td>
+            <td style="text-align:right;padding:8px"><b>${(b.amount || 0).toFixed(2)}</b></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Bottom Split: Receipts Details + Totals Block -->
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px;border-top:1.5px solid #111;padding-top:8px;margin-bottom:14px;font-size:11px">
+        <div>
+          <div style="font-weight:700;text-decoration:underline;margin-bottom:6px">Receipts Details :</div>
+          <table style="width:100%;border-collapse:collapse;font-size:10.5px;border-top:1px solid #111;border-bottom:1px solid #111">
+            <thead>
+              <tr style="border-bottom:1px solid #111">
+                <th style="text-align:left;padding:4px">Sno</th>
+                <th style="text-align:left;padding:4px">Tran.Type</th>
+                <th style="text-align:left;padding:4px">TranDate</th>
+                <th style="text-align:left;padding:4px">Billno</th>
+                <th style="text-align:right;padding:4px">Paid Amt</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:5px 4px">1</td>
+                <td style="padding:5px 4px">${escapeHtml(b.payMode)}</td>
+                <td style="padding:5px 4px">${billDateStr}</td>
+                <td style="padding:5px 4px">${escapeHtml(b.id)}</td>
+                <td style="text-align:right;padding:5px 4px"><b>${(b.paid || 0).toFixed(2)}</b></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="text-align:right;font-weight:700;margin-top:6px;padding-right:4px">
+            Bills Total : ₹ ${(b.paid || 0).toFixed(2)}
+          </div>
+        </div>
+
+        <div style="font-size:11px;line-height:1.85">
+          <div style="display:flex;justify-content:space-between"><span>Gross Amount</span><span>: <b>${(b.amount || 0).toFixed(2)}</b></span></div>
+          <div style="display:flex;justify-content:space-between;border-top:1.5px solid #111;border-bottom:1.5px solid #111;padding:2px 0;margin:3px 0;font-weight:700">
+            <span>Net Amount</span><span>: ${(b.amount || 0).toFixed(2)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between"><span>Paid Amount</span><span>: <b>${(b.paid || 0).toFixed(2)}</b></span></div>
+          <div style="display:flex;justify-content:space-between"><span>Balance Amount</span><span>: ${balance.toFixed(2)}</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Refundable Amt</span><span>: 0.00</span></div>
+        </div>
+      </div>
+
+      <!-- Footer: Prepared / Printed / Signature -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;border-top:1.5px solid #111;padding-top:12px;font-size:10.5px">
+        <div style="line-height:1.6">
+          <div>Prepared By : <b>${escapeHtml((currentUserRole || "RECEPTION").toUpperCase())}</b></div>
+          <div>Printed By &nbsp;: <b>${escapeHtml((currentUserRole || "RECEPTION").toUpperCase())}</b></div>
+        </div>
+        <div style="text-align:right;min-width:170px">
+          <div style="height:26px"></div>
+          <div style="font-weight:700;border-top:1px dashed #64748b;padding-top:3px">Authorised Signature</div>
+        </div>
+      </div>
+
+      <button class="btn btn-blue" style="width:100%;margin-top:14px" onclick="window.print()">🖨 Print Receipt</button>
     </div>
   `;
   document.getElementById("universalModal").classList.remove("hidden");
